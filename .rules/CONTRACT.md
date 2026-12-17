@@ -8,7 +8,8 @@ helpers under `gce/lib.sh` for Cloud Shell / operator deploy scripts, plus
 `gce/iam.sh` to create/reuse a project Owner service account and key (or
 impersonation instructions when org policy blocks keys) for remote management,
 plus Cloud Shell surfaces `gce/tutorial.md`,
-`gce/cloudshell-bootstrap.sh`, and `gce/cloudshell-print.txt`. No Python
+`gce/cloudshell-ready.sh`, `gce/cloudshell-bootstrap.sh`, and
+`gce/cloudshell-print.txt`. No Python
 distribution and no `@platform/*` kit.
 
 ## Inputs / assumptions
@@ -32,9 +33,10 @@ callers (for example 9ai-network). `gce/iam.sh` subcommands
 breaking-change surface for operators. `gce/ssh-vps.sh` name, `--delete`,
 `--dry-run`, `--extra-ports`, `--ssh-pubkey`, and `ssh=` / `static_ip=` lines
 are a breaking-change surface for operators. `console/run.sh` is the host
-entry that runs gcloud inside the console image (no host gcloud). Paths `gce/tutorial.md`,
+entry that runs gcloud inside the console image (no host gcloud). Paths `gce/tutorial.md`, `gce/cloudshell-ready.sh`,
 `gce/cloudshell-bootstrap.sh`, and `gce/cloudshell-print.txt` are stable
-Open in Cloud Shell surfaces.
+Open in Cloud Shell surfaces. `gce/cloudshell-ready.sh` is the folderOpen
+entry: it opens `tutorial.md`, then runs `gce/cloudshell-bootstrap.sh`.
 
 ## Change policy
 Stable: everything above. May change without notice: Dockerfile base tags,

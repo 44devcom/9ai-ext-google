@@ -15,17 +15,18 @@ kit. Surfaces:
 - Owner service-account bootstrap in [`gce/iam.sh`](gce/iam.sh) for remote
   manage
 
-[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=gce/tutorial.md&cloudshell_print=cloudshell-print.txt)
+[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=tutorial.md&cloudshell_print=cloudshell-print.txt)
 
 The button clones this repo, opens `gce/`, prints a short banner, and launches
-[`gce/tutorial.md`](gce/tutorial.md). Opening the `gce` workspace runs
-[`gce/cloudshell-bootstrap.sh`](gce/cloudshell-bootstrap.sh) automatically
-(Cloud Shell Editor `folderOpen` task): it picks an active GCP project, ensures
+[`gce/tutorial.md`](gce/tutorial.md). The tutorial path is `tutorial.md` because
+Cloud Shell joins it onto workspace `gce`. Opening that workspace runs
+[`gce/cloudshell-ready.sh`](gce/cloudshell-ready.sh) automatically (Editor
+`folderOpen` task): it opens the tutorial, picks an active GCP project, ensures
 the Owner SA, and prints key JSON or impersonation commands when org policy
-blocks keys. If auto-clone fails (`terminal
-prompts disabled` on a private fork), run
+blocks keys. If that panel is empty, run `./cloudshell-ready.sh` from `gce/`.
+If auto-clone fails (`terminal prompts disabled` on a private fork), run
 [`gce/cloudshell-start.sh`](gce/cloudshell-start.sh) after `gh auth login`
-(that path also runs bootstrap). Without Cloud Shell, use
+(that path also runs ready). Without Cloud Shell, use
 `./gce/iam.sh ensure-owner-sa` on any host with your user Owner login.
 
 See [`console/README.md`](console/README.md) for build, vault material

@@ -1,9 +1,9 @@
 9ai-ext-google / gce — Cloud Shell
 
-Bootstrap runs automatically when this workspace opens (Owner key JSON in the
-terminal and ./nineai-remote-owner.key.json when org policy allows keys;
-otherwise impersonation commands on stderr). Do not commit keys.
+cloudshell-ready.sh runs when this workspace opens. It opens tutorial.md,
+then writes ./nineai-remote-owner.key.json when org policy allows keys
+(JSON also in the terminal); otherwise impersonation commands on stderr.
+Do not commit keys.
 
-If it did not run:  chmod 755 *.sh && ./cloudshell-bootstrap.sh
-If the tutorial panel is missing:  cloudshell launch-tutorial tutorial.md
+If that panel is empty:  ./cloudshell-ready.sh
 If clone failed (private fork / prompts disabled):  ./cloudshell-start.sh
