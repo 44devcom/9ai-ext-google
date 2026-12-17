@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
+unset CLOUD_SHELL
 
 assert_contains() {
   local msg="$1" hay="$2" needle="$3"
@@ -118,6 +119,7 @@ run_ready() {
       GCLOUD_ACCOUNT="${GCLOUD_ACCOUNT:-user@example.com}" \
       CLOUD_FAIL="${CLOUD_FAIL:-}" \
       BOOT_MODE="${BOOT_MODE:-key}" \
+      CLOUD_SHELL="${CLOUD_SHELL:-}" \
       ./cloudshell-ready.sh "$@"
   )
 }
@@ -150,6 +152,42 @@ assert_contains "status points at stderr impersonation" "$combined" "ready: impe
   echo "FAIL no key file on impersonation"
   fail=1
 }
+
+# Cloud Shell: no key file, status says this session impersonates the owner SA.
+work="$(WITH_TUTORIAL=1 new_work)"
+combined="$(CLOUD_SHELL=true BOOT_MODE=impersonate run_ready "$work" 2>&1)" || {
+  echo "FAIL ready exits 0 when Cloud Shell impersonates"
+  fail=1
+  combined=""
+}
+assert_contains "Cloud Shell status names session impersonation" "$combined" "ready: this session impersonates the owner service account"
+assert_not_contains "Cloud Shell status is not the stderr hint" "$combined" "ready: impersonation commands are on stderr"
+[[ ! -f "$work/nineai-remote-owner.key.json" ]] && echo "OK no key file when Cloud Shell impersonates" || {
+  echo "FAIL no key file when Cloud Shell impersonates"
+  fail=1
+}
+
+# A key file wins over CLOUD_SHELL. The session message is only for no key file.
+work="$(WITH_TUTORIAL=1 new_work)"
+combined="$(CLOUD_SHELL=true BOOT_MODE=key run_ready "$work" 2>&1)" || {
+  echo "FAIL ready exits 0 when Cloud Shell has a key file"
+  fail=1
+  combined=""
+}
+assert_contains "key file wins over Cloud Shell status" "$combined" "ready: key file ./nineai-remote-owner.key.json"
+assert_not_contains "key file is not described as session impersonation" "$combined" "ready: this session impersonates the owner service account"
+
+# CLOUD_SHELL must be exactly true. Other values keep the stderr hint.
+for cloud_shell_value in 1 TRUE false "true "; do
+  work="$(WITH_TUTORIAL=1 new_work)"
+  combined="$(CLOUD_SHELL="$cloud_shell_value" BOOT_MODE=impersonate run_ready "$work" 2>&1)" || {
+    echo "FAIL ready exits 0 when CLOUD_SHELL=$(printf %q "$cloud_shell_value")"
+    fail=1
+    combined=""
+  }
+  assert_contains "CLOUD_SHELL=$(printf %q "$cloud_shell_value") keeps stderr hint" "$combined" "ready: impersonation commands are on stderr"
+  assert_not_contains "CLOUD_SHELL=$(printf %q "$cloud_shell_value") does not claim session impersonation" "$combined" "ready: this session impersonates the owner service account"
+done
 
 # No account: print gcloud auth login only; do not start bootstrap.
 work="$(WITH_TUTORIAL=1 new_work)"

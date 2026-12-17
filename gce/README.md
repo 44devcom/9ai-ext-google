@@ -108,7 +108,8 @@ gcloud auth activate-service-account --key-file=./nineai-remote-owner.key.json
 
 When `ensure-owner-sa` reports `constraints/iam.disableServiceAccountKeyCreation`,
 use host `gcloud` impersonation (bootstrap grants your active principal
-`roles/iam.serviceAccountTokenCreator` on the Owner SA):
+`roles/iam.serviceAccountTokenCreator` on the Owner SA). Cloud Shell applies
+`auth/impersonate_service_account` on the current gcloud config for this session.
 
 ```bash
 gcloud auth login

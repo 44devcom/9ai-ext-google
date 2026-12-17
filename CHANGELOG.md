@@ -10,6 +10,9 @@ Do not recap other units here.
 
 ### Changed
 
+- When org policy blocks service account keys, Cloud Shell sets
+  `auth/impersonate_service_account` on the Owner service account for the
+  current gcloud config. A laptop or CI run still only prints that command.
 - `console/free_tier/menu.sh` sizes each dialog from the current terminal
   window. Question defaults come from that script's `--help`.
 - Console image base is `debian:13-slim`. `console/scripts/install.sh` installs
