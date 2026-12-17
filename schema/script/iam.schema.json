@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/iam.schema.json",
+  "title": "iam.sh",
+  "description": "gce/iam.sh manages the project Owner service account. command is ensure-owner-sa, show, grant-owner, or enable-apis. displayName, keyOut, and noKey apply only to ensure-owner-sa.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "command"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for owner service account commands.",
+      "const": "gcp.script.iam"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "gce/iam.sh"
+    },
+    "command": {
+      "description": "Subcommand.",
+      "enum": [
+        "ensure-owner-sa",
+        "show",
+        "grant-owner",
+        "enable-apis"
+      ]
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "saId": {
+          "description": "Flag --sa-id. Service account id, the local part before @. Default nineai-remote-owner.",
+          "type": "string",
+          "minLength": 1,
+          "default": "nineai-remote-owner"
+        },
+        "displayName": {
+          "description": "Flag --display-name. Display name used when ensure-owner-sa creates the account. Default 9ai remote owner.",
+          "type": "string",
+          "minLength": 1,
+          "default": "9ai remote owner"
+        },
+        "keyOut": {
+          "description": "Flag --key-out. Path for a new key JSON. Default ./nineai-remote-owner.key.json. The file is not stored in this catalog.",
+          "type": "string",
+          "minLength": 1,
+          "default": "./nineai-remote-owner.key.json"
+        },
+        "noKey": {
+          "description": "Flag --no-key. Do not create or write a key file.",
+          "type": "boolean"
+        },
+        "project": {
+          "description": "Flag --project. GCP project id. When unset, iam.sh uses the environment, gcloud config, or the first ACTIVE project.",
+          "$ref": "../common/defs.schema.json#/$defs/projectId"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.iam",
+      "path": "gce/iam.sh",
+      "command": "ensure-owner-sa",
+      "options": {
+        "saId": "nineai-remote-owner",
+        "displayName": "9ai remote owner",
+        "keyOut": "./nineai-remote-owner.key.json",
+        "noKey": false,
+        "project": "example-project"
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Subcommand ensure-owner-sa.",
+            "const": "ensure-owner-sa"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "options": {
+            "description": "Flags for show, grant-owner, and enable-apis. displayName, keyOut, and noKey are ensure-owner-sa only.",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "displayName"
+                  ]
+                },
+                {
+                  "required": [
+                    "keyOut"
+                  ]
+                },
+                {
+                  "required": [
+                    "noKey"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

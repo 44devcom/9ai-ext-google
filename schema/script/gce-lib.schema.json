@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/gce-lib.schema.json",
+  "title": "lib.sh",
+  "description": "Sourced library gce/lib.sh. command is a gce_ensure_* or gce_delete_* function. options is only for gce_ensure_instance and lists the create flags named in its comment. Other arguments that function forwards to gcloud, including --metadata, --metadata-from-file, and --scopes, are not fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "command",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the GCE ensure and delete functions.",
+      "const": "gcp.script.gceLib"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "gce/lib.sh"
+    },
+    "command": {
+      "description": "Function name. These names are a breaking-change surface.",
+      "enum": [
+        "gce_ensure_network",
+        "gce_ensure_address",
+        "gce_ensure_firewall",
+        "gce_ensure_instance",
+        "gce_delete_instance",
+        "gce_delete_firewall",
+        "gce_delete_address",
+        "gce_delete_network"
+      ]
+    },
+    "arguments": {
+      "description": "Positional parameters in header order.",
+      "type": "array",
+      "items": {
+        "description": "One positional parameter.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "options": {
+      "description": "Create flags named on gce_ensure_instance. Optional. Absent for every other function.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "machineType": {
+          "description": "Flag --machine-type. Passed through on create.",
+          "type": "string",
+          "minLength": 1
+        },
+        "network": {
+          "description": "Flag --network. VPC name passed through on create.",
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "description": "Flag --tags. Network tags passed through on create.",
+          "type": "string",
+          "minLength": 1
+        },
+        "imageFamily": {
+          "description": "Flag --image-family. Passed through on create.",
+          "type": "string",
+          "minLength": 1
+        },
+        "imageProject": {
+          "description": "Flag --image-project. Passed through on create.",
+          "type": "string",
+          "minLength": 1
+        },
+        "bootDiskSize": {
+          "description": "Flag --boot-disk-size. gcloud size such as 20GB.",
+          "type": "string",
+          "minLength": 1
+        },
+        "bootDiskType": {
+          "description": "Flag --boot-disk-type. Disk type such as pd-balanced.",
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "description": "Flag --address. Reserved address or dotted IPv4 passed through on create.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.gceLib",
+      "path": "gce/lib.sh",
+      "command": "gce_ensure_instance",
+      "arguments": [
+        "vpnbox1-vm",
+        "europe-west1-b"
+      ],
+      "options": {
+        "machineType": "e2-small",
+        "network": "vpnbox1-network",
+        "tags": "vpnbox-vpnbox1",
+        "imageFamily": "debian-12",
+        "imageProject": "debian-cloud",
+        "bootDiskSize": "20GB",
+        "bootDiskType": "pd-balanced",
+        "address": "203.0.113.10"
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_ensure_instance.",
+            "const": "gce_ensure_instance"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "options"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_ensure_network.",
+            "const": "gce_ensure_network"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "arguments": {
+            "description": "NAME.",
+            "minItems": 1,
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_ensure_address.",
+            "const": "gce_ensure_address"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "arguments": {
+            "description": "NAME and REGION.",
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_ensure_firewall.",
+            "const": "gce_ensure_firewall"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "arguments": {
+            "description": "RULE, NETWORK, TAG, and ALLOW.",
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_ensure_instance.",
+            "const": "gce_ensure_instance"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "arguments": {
+            "description": "VM and ZONE.",
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_delete_instance.",
+            "const": "gce_delete_instance"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "arguments": {
+            "description": "VM and ZONE.",
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_delete_firewall.",
+            "const": "gce_delete_firewall"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "arguments": {
+            "description": "RULE.",
+            "minItems": 1,
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_delete_address.",
+            "const": "gce_delete_address"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "arguments": {
+            "description": "NAME and REGION.",
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Library function gce_delete_network.",
+            "const": "gce_delete_network"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "arguments": {
+            "description": "NAME.",
+            "minItems": 1,
+            "maxItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

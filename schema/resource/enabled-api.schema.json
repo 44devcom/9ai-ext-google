@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/enabled-api.schema.json",
+  "title": "Enabled API",
+  "description": "One Google API enabled for a project. The enum is the union of services enabled by free_tier/initialize.sh and gce/iam.sh enable-apis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "projectId",
+    "service"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for an enabled API.",
+      "const": "gcp.serviceusage.api"
+    },
+    "projectId": {
+      "description": "Project that has the API enabled.",
+      "$ref": "../common/defs.schema.json#/$defs/projectId"
+    },
+    "service": {
+      "description": "API service name.",
+      "enum": [
+        "cloudbuild.googleapis.com",
+        "compute.googleapis.com",
+        "storage.googleapis.com",
+        "logging.googleapis.com",
+        "artifactregistry.googleapis.com",
+        "secretmanager.googleapis.com",
+        "pubsub.googleapis.com",
+        "run.googleapis.com",
+        "cloudfunctions.googleapis.com",
+        "appengine.googleapis.com",
+        "cloudresourcemanager.googleapis.com",
+        "iam.googleapis.com",
+        "iamcredentials.googleapis.com",
+        "serviceusage.googleapis.com"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.serviceusage.api",
+      "projectId": "example-project",
+      "service": "compute.googleapis.com"
+    }
+  ]
+}

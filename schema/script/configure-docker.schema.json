@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/configure-docker.schema.json",
+  "title": "configure-docker.sh",
+  "description": "console/scripts/img/configure-docker.sh logs the host Docker daemon into Artifact Registry using a token from the console image. No flags. Each argument is a region or a registry host. No arguments means europe-west1-docker.pkg.dev.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for Artifact Registry docker login.",
+      "const": "gcp.script.configureDocker"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/scripts/img/configure-docker.sh"
+    },
+    "arguments": {
+      "description": "Regions or hosts. A value without a dot becomes REGION-docker.pkg.dev. gcr.io is accepted as a host.",
+      "type": "array",
+      "items": {
+        "description": "One region, such as europe-west1, or one host, such as europe-west1-docker.pkg.dev.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.configureDocker",
+      "path": "console/scripts/img/configure-docker.sh",
+      "arguments": [
+        "europe-west1"
+      ]
+    }
+  ]
+}

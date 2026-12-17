@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/app-engine.schema.json",
+  "title": "App Engine application",
+  "description": "App Engine application created by appengine.sh create, optionally with one Standard service. Always Free covers 28 F1 instance-hours per day, 9 B1 instance-hours per day, and 1 GB of egress per day. Flexible environment is not a valid value. Region is not restricted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "region",
+    "environment"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for an App Engine application.",
+      "const": "gcp.appengine.application"
+    },
+    "region": {
+      "description": "App Engine region passed to gcloud app create.",
+      "$ref": "../common/defs.schema.json#/$defs/region"
+    },
+    "environment": {
+      "description": "Application services in this catalog are Standard only.",
+      "const": "standard"
+    },
+    "service": {
+      "description": "Optional Standard service to deploy.",
+      "$ref": "app-engine-service.schema.json"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.appengine.application",
+      "region": "us-central1",
+      "environment": "standard",
+      "service": {
+        "kind": "gcp.appengine.service",
+        "environment": "standard",
+        "runtime": "python312",
+        "source": "."
+      }
+    }
+  ]
+}

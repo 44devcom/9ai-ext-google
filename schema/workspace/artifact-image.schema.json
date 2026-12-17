@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/workspace/artifact-image.schema.json",
+  "title": "Artifact Registry image",
+  "description": "Image reference used by pull.sh, push.sh, and tag.sh. The reference form is host/project/repository/name:tag. source is the local image passed to tag.sh or push.sh --tag before the registry image is pushed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "host",
+    "project",
+    "repository",
+    "name",
+    "tag"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for an Artifact Registry image reference.",
+      "const": "gcp.artifactregistry.image"
+    },
+    "host": {
+      "description": "Registry host, such as europe-west1-docker.pkg.dev.",
+      "type": "string",
+      "pattern": "^(gcr\\.io|[a-z][a-z0-9-]*-docker\\.pkg\\.dev)$"
+    },
+    "project": {
+      "description": "GCP project that owns the repository.",
+      "$ref": "../common/defs.schema.json#/$defs/projectId"
+    },
+    "repository": {
+      "description": "Artifact Registry repository id.",
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "description": "Image name inside the repository.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+    },
+    "tag": {
+      "description": "Image tag.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"
+    },
+    "digest": {
+      "description": "Optional image digest.",
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "source": {
+      "description": "Local image reference retagged onto this registry image, such as my-app:local.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.artifactregistry.image",
+      "host": "europe-west1-docker.pkg.dev",
+      "project": "example-project",
+      "repository": "apps",
+      "name": "web",
+      "tag": "latest",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "source": "my-app:local"
+    }
+  ]
+}

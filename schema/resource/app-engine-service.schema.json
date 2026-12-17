@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/app-engine-service.schema.json",
+  "title": "App Engine service",
+  "description": "App Engine Standard service deployed by appengine.sh deploy. The flexible environment is refused. Provide source or an app.yaml path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "environment"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for an App Engine Standard service.",
+      "const": "gcp.appengine.service"
+    },
+    "environment": {
+      "description": "App Engine environment. Only Standard is in this catalog.",
+      "const": "standard"
+    },
+    "runtime": {
+      "description": "Runtime name from app.yaml, such as python312.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "description": "Service source directory. Local paths under the repo are rewritten to /workspace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "appYaml": {
+      "description": "Path to app.yaml. The script default is app.yaml.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.appengine.service",
+      "environment": "standard",
+      "runtime": "python312",
+      "source": "."
+    }
+  ],
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "required": [
+            "source"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "appYaml"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "appYaml"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "source"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

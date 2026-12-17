@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/role/rdp.schema.json",
+  "title": "RDP role",
+  "description": "Turns a VM into a Windows Remote Desktop host. Listens on TCP 3389. The image comes from windows-cloud.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "user",
+    "port",
+    "imageProject",
+    "imageFamily"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for an RDP role.",
+      "const": "gcp.role.rdp"
+    },
+    "user": {
+      "description": "Windows account that signs in over RDP.",
+      "type": "string",
+      "minLength": 1
+    },
+    "port": {
+      "description": "RDP port.",
+      "const": 3389
+    },
+    "imageProject": {
+      "description": "Windows image project.",
+      "const": "windows-cloud"
+    },
+    "imageFamily": {
+      "description": "Windows image family.",
+      "enum": [
+        "windows-2022",
+        "windows-2022-core",
+        "windows-2019"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.role.rdp",
+      "user": "admin",
+      "port": 3389,
+      "imageProject": "windows-cloud",
+      "imageFamily": "windows-2022"
+    }
+  ]
+}

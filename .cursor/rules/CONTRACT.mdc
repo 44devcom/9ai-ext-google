@@ -2,14 +2,18 @@
 
 ## Provides
 GCP CLI console image (`gcloud`, `gsutil`, `bq`) and compose service for
-interactive and one-shot vendor CLI runs, plus host Docker Artifact Registry
+interactive and one-shot vendor CLI runs, plus `console/scripts/install.sh`
+(Debian/Ubuntu host install of the same CLI; the image is `debian:13-slim`
+plus that script), plus host Docker Artifact Registry
 helper scripts under `console/scripts/`, plus idempotent GCE ensure/delete
 helpers under `gce/lib.sh` for Cloud Shell / operator deploy scripts, plus
 `gce/iam.sh` to create/reuse a project Owner service account and key (or
 impersonation instructions when org policy blocks keys) for remote management,
 plus Cloud Shell surfaces `gce/tutorial.md`,
 `gce/cloudshell-ready.sh`, `gce/cloudshell-bootstrap.sh`, and
-`gce/cloudshell-print.txt`. No Python
+`gce/cloudshell-print.txt`, plus a descriptive JSON Schema catalog under
+`schema/` for the objects this unit creates or configures and for the
+operator scripts and named options that create them. No Python
 distribution and no `@platform/*` kit.
 
 ## Inputs / assumptions
@@ -21,11 +25,14 @@ build and run the image.
 
 ## Extension points
 None: this unit ships one vendor CLI console image and helper scripts only.
+The `schema/` catalog describes those objects and is not a runtime extension point.
 
 ## Stable references
 Compose file path `console/docker-compose.yml` (repo-relative
 `.project/packages/ext/google/console/docker-compose.yml`). Image name
-`hahu-gcp-console:local`. Renaming either is a breaking change. Compose
+`hahu-gcp-console:local`. Renaming either is a breaking change. Host installer
+path `console/scripts/install.sh` is a breaking-change surface (no-op when
+`gcloud` and `python3` are already on `PATH`). Compose
 service name `gcp`. GCE library path `gce/lib.sh` and function names
 `gce_ensure_*` / `gce_delete_*` are a breaking-change surface for deploy
 callers (for example 9ai-network). `gce/iam.sh` subcommands
@@ -37,8 +44,14 @@ entry that runs gcloud inside the console image (no host gcloud). Paths `gce/tut
 `gce/cloudshell-bootstrap.sh`, and `gce/cloudshell-print.txt` are stable
 Open in Cloud Shell surfaces. `gce/cloudshell-ready.sh` is the folderOpen
 entry: it opens `tutorial.md`, then runs `gce/cloudshell-bootstrap.sh`.
+`schema/` kind strings and required properties are stable, including
+`gcp.script.*` kinds, their `path` consts, and required `command` or
+`arguments`. Adding an optional property, including a named script option, is
+allowed. Removing or renaming a required property, a kind string, a script
+`path`, or a named option is a breaking change.
 
 ## Change policy
-Stable: everything above. May change without notice: Dockerfile base tags,
+Stable: everything above, except an optional property may be added to a schema
+without a breaking change. May change without notice: Dockerfile base tags,
 entrypoint wording, Artifact Registry helper script internals, console README
 examples.

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/storage-bucket.schema.json",
+  "title": "Cloud Storage bucket",
+  "description": "Regional Standard bucket created by free_tier/storage.sh. Always Free covers 5 GB-month of Standard storage in us-central1, us-east1, and us-west1, plus class A and class B operations and North America egress. The script does not upload objects. Storage class is always STANDARD. --default-storage-class is not accepted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "location",
+    "storageClass"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a Standard regional bucket.",
+      "const": "gcp.storage.bucket"
+    },
+    "name": {
+      "description": "Bucket name or the name portion of a gs:// URL. 3 to 63 characters, lowercase letters, digits, dots, or hyphens.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$"
+    },
+    "location": {
+      "description": "Bucket location. Restricted to the Always Free Standard regions.",
+      "enum": [
+        "us-central1",
+        "us-east1",
+        "us-west1"
+      ],
+      "default": "us-central1"
+    },
+    "storageClass": {
+      "description": "Storage class. storage.sh always sets STANDARD.",
+      "const": "STANDARD"
+    },
+    "uniformBucketLevelAccess": {
+      "description": "Uniform bucket-level access. Passed through when set.",
+      "type": "boolean"
+    },
+    "publicAccessPrevention": {
+      "description": "Public access prevention setting passed through by storage.sh.",
+      "enum": [
+        "enforced",
+        "inherited"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.storage.bucket",
+      "name": "example-project-data",
+      "location": "us-central1",
+      "storageClass": "STANDARD",
+      "uniformBucketLevelAccess": true,
+      "publicAccessPrevention": "enforced"
+    }
+  ]
+}

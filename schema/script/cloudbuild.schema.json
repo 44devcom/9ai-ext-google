@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/cloudbuild.schema.json",
+  "title": "cloudbuild.sh",
+  "description": "console/free_tier/cloudbuild.sh submits a Cloud Build. arguments is SOURCE, default . when omitted. SOURCE and --no-source are mutually exclusive. Every flag named in the usage is a property, plus --project and --quiet. Other gcloud-wide flags are passed through and are not fields. Local --config and --ignore-file paths are rewritten to /workspace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the free_tier Cloud Build command.",
+      "const": "gcp.script.cloudBuild"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/cloudbuild.sh"
+    },
+    "arguments": {
+      "description": "SOURCE path, gs:// URL, http(s) Git URL, or projects/... repository resource. Default is . when omitted and noSource is not set. Exactly one when present.",
+      "type": "array",
+      "items": {
+        "description": "Build source.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "noSource": {
+          "description": "Flag --no-source. Do not upload source. Mutually exclusive with arguments.",
+          "type": "boolean"
+        },
+        "config": {
+          "description": "Flag --config. Build config file, YAML or JSON. A repo path is rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "description": "Flag --tag or -t. Image to build from SOURCE and push.",
+          "type": "string",
+          "minLength": 1
+        },
+        "pack": {
+          "description": "Flag --pack. Buildpacks settings. The value must include image=.",
+          "type": "string",
+          "minLength": 1
+        },
+        "machineType": {
+          "description": "Flag --machine-type. Unset unless passed.",
+          "enum": [
+            "e2-medium",
+            "e2-standard-2",
+            "e2-highcpu-8",
+            "e2-highcpu-32",
+            "n1-highcpu-8",
+            "n1-highcpu-32"
+          ]
+        },
+        "diskSize": {
+          "description": "Flag --disk-size. Worker disk size in GB.",
+          "type": "integer"
+        },
+        "timeout": {
+          "description": "Flag --timeout. Duration such as 2h15m5s, or seconds when unitless.",
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "description": "Flag --region. Cloud Build region.",
+          "$ref": "../common/defs.schema.json#/$defs/region"
+        },
+        "substitutions": {
+          "description": "Flag --substitutions. Comma-separated K=V pairs.",
+          "type": "string",
+          "minLength": 1
+        },
+        "async": {
+          "description": "Flag --async. Return after the build is created.",
+          "type": "boolean"
+        },
+        "noCache": {
+          "description": "Flag --no-cache. Disable the Kaniko layer cache.",
+          "type": "boolean"
+        },
+        "suppressLogs": {
+          "description": "Flag --suppress-logs. Do not stream logs.",
+          "type": "boolean"
+        },
+        "serviceAccount": {
+          "description": "Flag --service-account. Build service account.",
+          "type": "string",
+          "minLength": 1
+        },
+        "workerPool": {
+          "description": "Flag --worker-pool. projects/.../locations/.../workerPools/...",
+          "type": "string",
+          "minLength": 1
+        },
+        "workerRelease": {
+          "description": "Flag --worker-release. rapid, regular, stable, or a version.",
+          "type": "string",
+          "minLength": 1
+        },
+        "dir": {
+          "description": "Flag --dir. Directory relative to a repository source.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gcsLogDir": {
+          "description": "Flag --gcs-log-dir. Cloud Storage directory for logs.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gcsSourceStagingDir": {
+          "description": "Flag --gcs-source-staging-dir. Cloud Storage directory for uploaded source.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gitSourceDir": {
+          "description": "Flag --git-source-dir. Directory relative to a Git source.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gitSourceRevision": {
+          "description": "Flag --git-source-revision. Git branch, tag, SHA, or ref.",
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "description": "Flag --revision. Revision for a 2nd-gen or Developer Connect repository.",
+          "type": "string",
+          "minLength": 1
+        },
+        "ignoreFile": {
+          "description": "Flag --ignore-file. Ignore file used instead of .gcloudignore. A repo path is rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1
+        },
+        "defaultBucketsBehavior": {
+          "description": "Flag --default-buckets-behavior.",
+          "enum": [
+            "legacy-bucket",
+            "regional-user-owned-bucket"
+          ]
+        },
+        "pollingInterval": {
+          "description": "Flag --polling-interval. Status poll interval in seconds. gcloud default is 1.",
+          "type": "integer"
+        },
+        "project": {
+          "description": "Flag --project. GCP project id.",
+          "$ref": "../common/defs.schema.json#/$defs/projectId"
+        },
+        "quiet": {
+          "description": "Flag --quiet.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.cloudBuild",
+      "path": "console/free_tier/cloudbuild.sh",
+      "arguments": [
+        "."
+      ],
+      "options": {
+        "config": "path/to/cloudbuild.yaml",
+        "machineType": "e2-standard-2",
+        "diskSize": 100,
+        "project": "example-project"
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "description": "noSource is set.",
+            "required": [
+              "noSource"
+            ],
+            "properties": {
+              "noSource": {
+                "description": "Flag --no-source is true.",
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "arguments"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -34,6 +34,10 @@ if [[ "${LAUNCH_TUTORIAL:-1}" == 1 ]]; then
   launch_tutorial
 fi
 
+if ! command -v gcloud >/dev/null 2>&1; then
+  ../console/scripts/install.sh
+fi
+
 account="$(gcloud auth list --filter='status:ACTIVE' --format='value(account)' 2>/dev/null | head -1 || true)"
 if [[ -z "${account}" ]]; then
   echo "no active gcloud account" >&2

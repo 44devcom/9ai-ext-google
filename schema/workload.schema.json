@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/workload.schema.json",
+  "title": "Workload",
+  "description": "One instance specialized by at least one of ssh, sql, rdp, or git. Optional network, address, and firewalls are the GCE objects that carry the instance. An RDP role or a SQL Server role requires instance.imageProject windows-cloud. An SSH role requires instance.imageProject debian-cloud. Roles declare ports and image constraints. They do not contain install steps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "instance",
+    "roles"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a VM plus the roles applied to it.",
+      "const": "gcp.workload"
+    },
+    "name": {
+      "description": "Workload name. Uses the ssh-vps.sh name pattern.",
+      "$ref": "common/defs.schema.json#/$defs/sshVpsName"
+    },
+    "instance": {
+      "description": "Instance this workload runs on.",
+      "$ref": "resource/instance.schema.json"
+    },
+    "roles": {
+      "description": "Roles that specialize the instance. At least one.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "One VM role.",
+        "oneOf": [
+          {
+            "$ref": "role/ssh.schema.json"
+          },
+          {
+            "$ref": "role/sql.schema.json"
+          },
+          {
+            "$ref": "role/rdp.schema.json"
+          },
+          {
+            "$ref": "role/git.schema.json"
+          }
+        ]
+      }
+    },
+    "network": {
+      "description": "VPC network for the instance.",
+      "$ref": "resource/network.schema.json"
+    },
+    "address": {
+      "description": "Reserved external address for the instance.",
+      "$ref": "resource/address.schema.json"
+    },
+    "firewalls": {
+      "description": "Ingress firewall rules. Role listen ports should appear here.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "One ingress firewall.",
+        "$ref": "resource/firewall.schema.json"
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.workload",
+      "name": "vpnbox1",
+      "instance": {
+        "kind": "gcp.compute.instance",
+        "name": "vpnbox1",
+        "zone": "europe-west1-b",
+        "machineType": "e2-small",
+        "network": "vpnbox1-network",
+        "tags": [
+          "vpnbox-vpnbox1"
+        ],
+        "imageFamily": "debian-12",
+        "imageProject": "debian-cloud",
+        "bootDisk": {
+          "kind": "gcp.compute.disk",
+          "name": "vpnbox1-boot",
+          "sizeGb": 20,
+          "type": "pd-balanced",
+          "boot": true,
+          "autoDelete": true
+        },
+        "address": "vpnbox1-ip",
+        "shieldedVtpm": false,
+        "shieldedIntegrityMonitoring": false,
+        "labels": {
+          "app": "vpnbox"
+        },
+        "description": "Debian SSH host"
+      },
+      "roles": [
+        {
+          "kind": "gcp.role.ssh",
+          "user": "debian",
+          "port": 22,
+          "authorizedKeys": [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyForSchemaOnly example@host"
+          ],
+          "extraPorts": [
+            {
+              "protocol": "tcp",
+              "ports": [
+                "9418"
+              ]
+            }
+          ],
+          "imageFamily": "debian-12",
+          "imageProject": "debian-cloud"
+        }
+      ],
+      "network": {
+        "kind": "gcp.compute.network",
+        "name": "vpnbox1-network",
+        "subnetMode": "auto"
+      },
+      "address": {
+        "kind": "gcp.compute.address",
+        "name": "vpnbox1-ip",
+        "region": "europe-west1",
+        "addressType": "EXTERNAL",
+        "ipVersion": "IPV4",
+        "address": "203.0.113.10"
+      },
+      "firewalls": [
+        {
+          "kind": "gcp.compute.firewall",
+          "name": "vpnbox1-fw-ssh",
+          "network": "vpnbox1-network",
+          "targetTags": [
+            "vpnbox-vpnbox1"
+          ],
+          "allow": [
+            {
+              "protocol": "tcp",
+              "ports": [
+                "22"
+              ]
+            }
+          ],
+          "direction": "INGRESS",
+          "priority": 1000
+        }
+      ]
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "roles"
+        ],
+        "properties": {
+          "roles": {
+            "description": "Roles include RDP.",
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "description": "Roles include RDP.",
+                  "const": "gcp.role.rdp"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "instance": {
+            "description": "Instance that must use a Windows image because an RDP role is present.",
+            "properties": {
+              "imageProject": {
+                "description": "RDP requires windows-cloud.",
+                "const": "windows-cloud"
+              }
+            },
+            "required": [
+              "imageProject"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "roles"
+        ],
+        "properties": {
+          "roles": {
+            "description": "Roles include SQL Server.",
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "kind",
+                "engine"
+              ],
+              "properties": {
+                "kind": {
+                  "description": "Roles include SQL Server.",
+                  "const": "gcp.role.sql"
+                },
+                "engine": {
+                  "description": "SQL Server engine.",
+                  "const": "sqlserver"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "instance": {
+            "description": "Instance that must use a Windows image because SQL Server is present.",
+            "properties": {
+              "imageProject": {
+                "description": "SQL Server requires windows-cloud.",
+                "const": "windows-cloud"
+              }
+            },
+            "required": [
+              "imageProject"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "roles"
+        ],
+        "properties": {
+          "roles": {
+            "description": "Roles include SSH.",
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "description": "Roles include SSH.",
+                  "const": "gcp.role.ssh"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "instance": {
+            "description": "Instance that must use Debian images because an SSH role is present.",
+            "properties": {
+              "imageProject": {
+                "description": "The SSH role in this unit requires debian-cloud.",
+                "const": "debian-cloud"
+              }
+            },
+            "required": [
+              "imageProject"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/network.schema.json",
+  "title": "VPC network",
+  "description": "Auto-mode VPC network created by gce_ensure_network. The helper always passes --subnet-mode=auto and takes only a name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for an auto-mode VPC network.",
+      "const": "gcp.compute.network"
+    },
+    "name": {
+      "description": "Network name passed to gce_ensure_network.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "subnetMode": {
+      "description": "Subnet mode. This unit creates auto-mode networks only.",
+      "const": "auto"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.compute.network",
+      "name": "vpnbox1-network",
+      "subnetMode": "auto"
+    }
+  ]
+}

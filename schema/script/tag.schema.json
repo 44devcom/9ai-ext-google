@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/tag.schema.json",
+  "title": "tag.sh",
+  "description": "console/scripts/img/tag.sh runs docker tag SOURCE DEST on the host daemon. No flags.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for docker tag.",
+      "const": "gcp.script.tag"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/scripts/img/tag.sh"
+    },
+    "arguments": {
+      "description": "SOURCE then DEST. Exactly two image references.",
+      "type": "array",
+      "items": {
+        "description": "One image reference.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.tag",
+      "path": "console/scripts/img/tag.sh",
+      "arguments": [
+        "my-app:local",
+        "europe-west1-docker.pkg.dev/example-project/repo/my-app:latest"
+      ]
+    }
+  ]
+}

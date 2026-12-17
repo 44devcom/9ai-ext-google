@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/storage.schema.json",
+  "title": "storage.sh",
+  "description": "console/free_tier/storage.sh creates a regional STANDARD bucket. Named fields are the bucket argument plus --location, --project, --uniform-bucket-level-access, --public-access-prevention, and --labels. Other gcloud storage buckets create flags are passed through and are not fields. --default-storage-class is refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the free_tier bucket command.",
+      "const": "gcp.script.storage"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/storage.sh"
+    },
+    "arguments": {
+      "description": "Bucket name or gs:// URL. Exactly one.",
+      "type": "array",
+      "items": {
+        "description": "Bucket name or gs:// URL.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags. Location must be a US Always Free region.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "location": {
+          "description": "Flag --location. Default us-central1. Must be us-central1, us-east1, or us-west1.",
+          "enum": [
+            "us-central1",
+            "us-east1",
+            "us-west1"
+          ],
+          "default": "us-central1"
+        },
+        "project": {
+          "description": "Flag --project. GCP project id.",
+          "$ref": "../common/defs.schema.json#/$defs/projectId"
+        },
+        "uniformBucketLevelAccess": {
+          "description": "Flag --uniform-bucket-level-access. False sends --no-uniform-bucket-level-access.",
+          "type": "boolean"
+        },
+        "publicAccessPrevention": {
+          "description": "Flag --public-access-prevention.",
+          "type": "string",
+          "minLength": 1
+        },
+        "labels": {
+          "description": "Flag --labels. Comma-separated KEY=VALUE pairs.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.storage",
+      "path": "console/free_tier/storage.sh",
+      "arguments": [
+        "my-bucket"
+      ],
+      "options": {
+        "location": "us-east1",
+        "project": "example-project",
+        "uniformBucketLevelAccess": true,
+        "publicAccessPrevention": "enforced",
+        "labels": "role=logs"
+      }
+    }
+  ]
+}

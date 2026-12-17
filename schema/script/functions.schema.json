@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/functions.schema.json",
+  "title": "functions.sh",
+  "description": "console/free_tier/functions.sh deploys a 1st gen Cloud Run function. --no-gen2 is always set. --gen2 is refused. Named flags are --runtime, --trigger-http, --trigger-topic, --source, and --region. Other gcloud functions deploy flags are passed through and are not fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the free_tier functions command.",
+      "const": "gcp.script.functions"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/functions.sh"
+    },
+    "arguments": {
+      "description": "Function name. Exactly one.",
+      "type": "array",
+      "items": {
+        "description": "Function name.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "description": "Flag --runtime. Language runtime, such as python312.",
+          "type": "string",
+          "minLength": 1
+        },
+        "triggerHttp": {
+          "description": "Flag --trigger-http.",
+          "type": "boolean"
+        },
+        "triggerTopic": {
+          "description": "Flag --trigger-topic. Pub/Sub topic that triggers the function.",
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "description": "Flag --source. Source directory. A repo path is rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "description": "Flag --region.",
+          "$ref": "../common/defs.schema.json#/$defs/region"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.functions",
+      "path": "console/free_tier/functions.sh",
+      "arguments": [
+        "hello"
+      ],
+      "options": {
+        "runtime": "python312",
+        "triggerHttp": true,
+        "source": ".",
+        "region": "us-east1"
+      }
+    }
+  ]
+}

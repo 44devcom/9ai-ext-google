@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/role/ssh.schema.json",
+  "title": "SSH role",
+  "description": "Turns a VM into an SSH host. Listens on TCP 22. The image default is debian-12 from debian-cloud, matching gce/ssh-vps.sh. That script creates the VM and does not install software and does not set a startup script. authorizedKeys holds public keys only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "user",
+    "port"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for an SSH role.",
+      "const": "gcp.role.ssh"
+    },
+    "user": {
+      "description": "Login user. Default debian.",
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_-]{0,31}$",
+      "default": "debian"
+    },
+    "port": {
+      "description": "SSH port. This role listens on 22.",
+      "const": 22
+    },
+    "authorizedKeys": {
+      "description": "OpenSSH public keys installed for the user. Private keys are not accepted.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "One OpenSSH public key.",
+        "type": "string",
+        "pattern": "^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521) [A-Za-z0-9+/=]+(?: .*)?$"
+      }
+    },
+    "extraPorts": {
+      "description": "Additional allow entries, such as git protocol or a VPN port.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "One extra allow entry.",
+        "$ref": "../common/defs.schema.json#/$defs/portAllow"
+      }
+    },
+    "imageFamily": {
+      "description": "Guest image family. Default debian-12.",
+      "type": "string",
+      "minLength": 1,
+      "default": "debian-12"
+    },
+    "imageProject": {
+      "description": "Guest image project. Default debian-cloud.",
+      "type": "string",
+      "minLength": 1,
+      "default": "debian-cloud"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.role.ssh",
+      "user": "debian",
+      "port": 22,
+      "authorizedKeys": [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyForSchemaOnly example@host"
+      ],
+      "extraPorts": [
+        {
+          "protocol": "tcp",
+          "ports": [
+            "9418"
+          ]
+        }
+      ],
+      "imageFamily": "debian-12",
+      "imageProject": "debian-cloud"
+    }
+  ]
+}

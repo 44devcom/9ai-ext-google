@@ -8,9 +8,23 @@ images after `gcloud auth configure-docker`.
 
 ## Prerequisites
 
-- Docker and Docker Compose
+- Docker and Docker Compose, or a Debian/Ubuntu host
 - GCP service account material in the sealed vault (`vault material`, service
   `gcp`, name `default`) — projected as `GCP_CREDENTIALS_JSON`
+
+## Host install
+
+The image is `debian:13-slim` plus [`scripts/install.sh`](scripts/install.sh),
+tagged `hahu-gcp-console:local`. The same script installs `google-cloud-cli`
+(`gcloud`, `gsutil`, `bq`) and `python3` on a Debian or Ubuntu host:
+
+```bash
+./scripts/install.sh
+```
+
+If `gcloud` and `python3` are already on `PATH` (Cloud Shell), it exits and
+does not run apt. `gce/cloudshell-ready.sh` runs this only when `gcloud` is
+missing. `gce/ssh-vps.sh` uses a host `gcloud` and does not build the image.
 
 ## Setup
 
@@ -77,7 +91,7 @@ docker compose run --rm gcp gcloud storage ls
 ### Without Docker Compose
 
 ```bash
-docker build -t hahu-gcp-console:local .
+docker build -t hahu-gcp-console:local .   # FROM debian:13-slim, runs scripts/install.sh
 docker run --rm -it \
   -v "$(git rev-parse --show-toplevel)":/workspace \
   -e GCP_CREDENTIALS_JSON \

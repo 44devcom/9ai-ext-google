@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/pubsub.schema.json",
+  "title": "pubsub.sh",
+  "description": "console/free_tier/pubsub.sh creates a Pub/Sub topic. The named flag is --subscription, which creates a pull subscription after the topic. Other gcloud pubsub topics create flags are passed through and are not fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the free_tier topic command.",
+      "const": "gcp.script.pubsub"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/pubsub.sh"
+    },
+    "arguments": {
+      "description": "Topic name. Exactly one.",
+      "type": "array",
+      "items": {
+        "description": "Topic name.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subscription": {
+          "description": "Flag --subscription. Pull subscription name. Not a topic flag. After the topic exists the script creates this subscription.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.pubsub",
+      "path": "console/free_tier/pubsub.sh",
+      "arguments": [
+        "events"
+      ],
+      "options": {
+        "subscription": "events-pull"
+      }
+    }
+  ]
+}

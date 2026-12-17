@@ -206,6 +206,7 @@ cat <<EOF
 done.
 
 Next:
+  free_tier/menu.sh             # dialog menu of the scripts below
   free_tier/compute.sh          # e2-micro VM (Always Free US regions)
   free_tier/cloudbuild.sh ...   # Cloud Build submit (e2-standard-2)
   free_tier/storage.sh BUCKET   # Standard bucket, 5 GB Always Free (us-central1, us-east1, us-west1)

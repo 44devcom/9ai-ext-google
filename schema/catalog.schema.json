@@ -1,0 +1,665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/catalog.schema.json",
+  "title": "GCP object catalog",
+  "description": "Any object in this catalog. Exactly one kind schema matches. Property types are defined by that kind schema. additionalProperties is false, so every top-level field used by any kind is listed here. Fields nested under options are listed on the script schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind"
+  ],
+  "properties": {
+    "access": {
+      "description": "Git access mode, public or authenticated."
+    },
+    "accountId": {
+      "description": "Service account id."
+    },
+    "additionalDisks": {
+      "description": "Disks attached besides the boot disk."
+    },
+    "address": {
+      "description": "Reserved address name, dotted IPv4, or the ssh-vps address resource name. The kind schema defines which."
+    },
+    "addressType": {
+      "description": "Reserved address type. Addresses in this catalog are EXTERNAL."
+    },
+    "adminUser": {
+      "description": "SQL administrative user."
+    },
+    "allow": {
+      "description": "Firewall allow entries."
+    },
+    "apis": {
+      "description": "APIs enabled by free-tier project bootstrap."
+    },
+    "appYaml": {
+      "description": "Path to an App Engine app.yaml."
+    },
+    "arguments": {
+      "description": "Positional arguments for a script invocation."
+    },
+    "async": {
+      "description": "Return after a Cloud Build job is created."
+    },
+    "auth_provider_x509_cert_url": {
+      "description": "Provider certificate URL on a key document."
+    },
+    "auth_uri": {
+      "description": "OAuth authorization URI on a key document."
+    },
+    "authorizedKey": {
+      "description": "One OpenSSH public key on an SSH VPS."
+    },
+    "authorizedKeys": {
+      "description": "OpenSSH public keys for an SSH role."
+    },
+    "autoDelete": {
+      "description": "Whether a disk is deleted with its instance."
+    },
+    "bindings": {
+      "description": "IAM bindings applied by project bootstrap."
+    },
+    "boot": {
+      "description": "Whether a disk is the boot disk."
+    },
+    "bootDisk": {
+      "description": "Instance boot disk."
+    },
+    "bootDiskType": {
+      "description": "SSH VPS boot disk type. The script uses pd-balanced."
+    },
+    "canIpForward": {
+      "description": "IP forwarding on an instance."
+    },
+    "client_email": {
+      "description": "Service account email on a key document."
+    },
+    "client_id": {
+      "description": "Numeric client id on a key document."
+    },
+    "client_x509_cert_url": {
+      "description": "Client certificate URL on a key document."
+    },
+    "command": {
+      "description": "Subcommand or library function for a script invocation."
+    },
+    "condition": {
+      "description": "IAM condition. Project bindings use None."
+    },
+    "config": {
+      "description": "Cloud Build config file."
+    },
+    "cpuThrottling": {
+      "description": "Cloud Run CPU throttling. Services in this catalog set true."
+    },
+    "credentialsFile": {
+      "description": "Path to the console service account key file."
+    },
+    "credentialsJson": {
+      "description": "Console key document. Stored examples use credentialsFile instead."
+    },
+    "dataDisk": {
+      "description": "Disk name that holds SQL data."
+    },
+    "dataFile": {
+      "description": "Path to a file that becomes a secret version. Not the secret bytes."
+    },
+    "databases": {
+      "description": "SQL database names."
+    },
+    "defaultBucketsBehavior": {
+      "description": "Cloud Build default bucket behavior."
+    },
+    "deletionProtection": {
+      "description": "Instance deletion protection."
+    },
+    "delivery": {
+      "description": "Pub/Sub delivery. Subscriptions in this catalog are pull."
+    },
+    "description": {
+      "description": "Human-readable description stored on an instance."
+    },
+    "digest": {
+      "description": "Image digest."
+    },
+    "dir": {
+      "description": "Directory relative to a Cloud Build repository source."
+    },
+    "direction": {
+      "description": "Firewall direction. Rules in this catalog are INGRESS."
+    },
+    "diskGb": {
+      "description": "SSH VPS boot disk size in GB."
+    },
+    "diskSizeGb": {
+      "description": "Cloud Build worker disk size in GB."
+    },
+    "displayName": {
+      "description": "Service account display name."
+    },
+    "engine": {
+      "description": "SQL engine."
+    },
+    "environment": {
+      "description": "App Engine environment. This catalog allows standard only."
+    },
+    "extraPorts": {
+      "description": "Extra ports opened for an SSH VPS or SSH role."
+    },
+    "firewall": {
+      "description": "Derived SSH VPS firewall name, name-fw-ssh."
+    },
+    "firewalls": {
+      "description": "Firewall rules attached to a workload."
+    },
+    "gcsLogDir": {
+      "description": "Cloud Storage directory for Cloud Build logs."
+    },
+    "gcsSourceStagingDir": {
+      "description": "Cloud Storage directory for Cloud Build source uploads."
+    },
+    "generation": {
+      "description": "Cloud Functions generation. This catalog allows 1."
+    },
+    "gitSourceDir": {
+      "description": "Directory relative to a Cloud Build Git source."
+    },
+    "gitSourceRevision": {
+      "description": "Git revision for a Cloud Build source."
+    },
+    "host": {
+      "description": "Artifact Registry or gcr.io host."
+    },
+    "ignoreFile": {
+      "description": "Cloud Build ignore file."
+    },
+    "image": {
+      "description": "Boot image, Cloud Run container image, or the console image name. The kind schema defines which."
+    },
+    "imageFamily": {
+      "description": "Guest image family."
+    },
+    "imageProject": {
+      "description": "Project that hosts the guest image."
+    },
+    "initialVersion": {
+      "description": "First secret version pointer."
+    },
+    "instance": {
+      "description": "Compute Engine instance a workload runs on."
+    },
+    "interface": {
+      "description": "Disk interface, SCSI or NVME."
+    },
+    "ipVersion": {
+      "description": "IP version. Addresses in this catalog are IPV4."
+    },
+    "keyMode": {
+      "description": "How the owner service account authenticates."
+    },
+    "kind": {
+      "description": "Discriminator for every object in this catalog.",
+      "enum": [
+        "gcp.appengine.application",
+        "gcp.appengine.service",
+        "gcp.artifactregistry.host",
+        "gcp.artifactregistry.image",
+        "gcp.cloudbuild.build",
+        "gcp.compute.address",
+        "gcp.compute.disk",
+        "gcp.compute.firewall",
+        "gcp.compute.instance",
+        "gcp.compute.network",
+        "gcp.functions.function",
+        "gcp.iam.binding",
+        "gcp.iam.serviceAccount",
+        "gcp.iam.serviceAccountKey",
+        "gcp.pubsub.subscription",
+        "gcp.pubsub.topic",
+        "gcp.role.git",
+        "gcp.role.rdp",
+        "gcp.role.sql",
+        "gcp.role.ssh",
+        "gcp.run.service",
+        "gcp.script.appEngine",
+        "gcp.script.cloudBuild",
+        "gcp.script.cloudRun",
+        "gcp.script.cloudshellBootstrap",
+        "gcp.script.cloudshellReady",
+        "gcp.script.cloudshellStart",
+        "gcp.script.compute",
+        "gcp.script.configureDocker",
+        "gcp.script.export",
+        "gcp.script.functions",
+        "gcp.script.gceLib",
+        "gcp.script.iam",
+        "gcp.script.initialize",
+        "gcp.script.install",
+        "gcp.script.menu",
+        "gcp.script.pubsub",
+        "gcp.script.pull",
+        "gcp.script.push",
+        "gcp.script.run",
+        "gcp.script.secrets",
+        "gcp.script.sshVps",
+        "gcp.script.storage",
+        "gcp.script.tag",
+        "gcp.secretmanager.secret",
+        "gcp.secretmanager.version",
+        "gcp.serviceusage.api",
+        "gcp.storage.bucket",
+        "gcp.workload",
+        "gcp.workspace.console",
+        "gcp.workspace.project",
+        "gcp.workspace.projectBootstrap",
+        "gcp.workspace.sshVps"
+      ]
+    },
+    "labels": {
+      "description": "User labels."
+    },
+    "listenAddress": {
+      "description": "Address a SQL engine binds."
+    },
+    "location": {
+      "description": "Bucket location."
+    },
+    "locations": {
+      "description": "Regions for user-managed secret replication."
+    },
+    "machineType": {
+      "description": "Instance or Cloud Build machine type. The kind schema defines the allowed values."
+    },
+    "member": {
+      "description": "IAM member."
+    },
+    "metadata": {
+      "description": "Instance metadata."
+    },
+    "name": {
+      "description": "Resource or workload name. The kind schema constrains the pattern."
+    },
+    "network": {
+      "description": "VPC name, or the network object on a workload."
+    },
+    "networkTier": {
+      "description": "External IP network tier."
+    },
+    "noCache": {
+      "description": "Disable the Cloud Build Kaniko cache."
+    },
+    "noExternalAddress": {
+      "description": "Instance created with --no-address."
+    },
+    "noSource": {
+      "description": "Cloud Build submission with no uploaded source."
+    },
+    "options": {
+      "description": "Named flags or environment inputs for a script invocation. The kind schema lists them."
+    },
+    "pack": {
+      "description": "Cloud Build buildpacks settings."
+    },
+    "path": {
+      "description": "Repo-relative path of a script. Renaming it is a breaking change."
+    },
+    "pollingIntervalSeconds": {
+      "description": "Cloud Build status poll interval."
+    },
+    "port": {
+      "description": "Role listen port."
+    },
+    "preemptible": {
+      "description": "Whether the instance is preemptible."
+    },
+    "priority": {
+      "description": "Firewall priority."
+    },
+    "private_key": {
+      "description": "Private key field on a key document. Key bytes are not stored in this catalog."
+    },
+    "private_key_id": {
+      "description": "Key id on a key document."
+    },
+    "project": {
+      "description": "Project id override on the console or the project that owns an Artifact Registry repository."
+    },
+    "projectId": {
+      "description": "GCP project id."
+    },
+    "projectNumber": {
+      "description": "Numeric GCP project number."
+    },
+    "projectRole": {
+      "description": "Project role granted to the owner service account."
+    },
+    "project_id": {
+      "description": "Project id field on a key document."
+    },
+    "provisionedIops": {
+      "description": "Provisioned IOPS for pd-extreme."
+    },
+    "provisionedThroughput": {
+      "description": "Provisioned throughput for hyperdisk."
+    },
+    "provisioningModel": {
+      "description": "Instance provisioning model, STANDARD or SPOT."
+    },
+    "publicAccessPrevention": {
+      "description": "Public access prevention on a bucket."
+    },
+    "region": {
+      "description": "GCP region for the object that declares it."
+    },
+    "replicationPolicy": {
+      "description": "Secret replication policy."
+    },
+    "repoRoot": {
+      "description": "Guest directory that holds Git repositories."
+    },
+    "repository": {
+      "description": "Artifact Registry repository id."
+    },
+    "revision": {
+      "description": "Repository revision for a Cloud Build source."
+    },
+    "role": {
+      "description": "IAM role granted by this checkout."
+    },
+    "roles": {
+      "description": "Roles applied to a workload instance."
+    },
+    "runtime": {
+      "description": "Language runtime for App Engine or Cloud Functions."
+    },
+    "scope": {
+      "description": "IAM binding scope, project or serviceAccount."
+    },
+    "scopes": {
+      "description": "OAuth scopes for an instance service account."
+    },
+    "secret": {
+      "description": "Secret id that owns a version."
+    },
+    "service": {
+      "description": "Compose service name, App Engine service object, or enabled API name. The kind schema defines the type."
+    },
+    "serviceAccount": {
+      "description": "Service account email attached to an instance or a build."
+    },
+    "shieldedIntegrityMonitoring": {
+      "description": "Shielded integrity monitoring. Instance create in this unit sets false."
+    },
+    "shieldedSecureBoot": {
+      "description": "Shielded Secure Boot."
+    },
+    "shieldedVtpm": {
+      "description": "Shielded vTPM. Instance create in this unit sets false."
+    },
+    "sizeGb": {
+      "description": "Disk size in gigabytes."
+    },
+    "source": {
+      "description": "Build or deploy source path, or the local image retagged before push."
+    },
+    "ssh": {
+      "description": "Observed SSH VPS login, user@ip."
+    },
+    "sshUser": {
+      "description": "SSH user printed by ssh-vps.sh."
+    },
+    "stagingBucket": {
+      "description": "Cloud Build staging bucket PROJECT_ID_cloudbuild."
+    },
+    "startupScript": {
+      "description": "SSH VPS startup script flag. This unit sets false."
+    },
+    "staticIp": {
+      "description": "Observed SSH VPS address."
+    },
+    "storageClass": {
+      "description": "Cloud Storage class. Buckets in this catalog are STANDARD."
+    },
+    "subnet": {
+      "description": "Subnet name."
+    },
+    "subnetMode": {
+      "description": "VPC subnet mode. Networks in this catalog are auto."
+    },
+    "subscription": {
+      "description": "Pull subscription attached to a topic."
+    },
+    "substitutions": {
+      "description": "Cloud Build substitutions."
+    },
+    "suppressLogs": {
+      "description": "Do not stream Cloud Build logs."
+    },
+    "tag": {
+      "description": "Image tag built by Cloud Build, or the ssh-vps network tag. The kind schema defines which."
+    },
+    "tags": {
+      "description": "Instance network tags."
+    },
+    "targetTags": {
+      "description": "Firewall target tags."
+    },
+    "timeout": {
+      "description": "Cloud Build timeout."
+    },
+    "tokenCreator": {
+      "description": "Member allowed to impersonate the owner service account."
+    },
+    "token_uri": {
+      "description": "OAuth token URI on a key document."
+    },
+    "topic": {
+      "description": "Pub/Sub topic name a subscription pulls from."
+    },
+    "transport": {
+      "description": "Git transport."
+    },
+    "triggerHttp": {
+      "description": "HTTP trigger for a 1st gen function."
+    },
+    "triggerTopic": {
+      "description": "Pub/Sub topic that triggers a function."
+    },
+    "type": {
+      "description": "Disk type, or service account key type service_account. The kind schema defines which."
+    },
+    "uniformBucketLevelAccess": {
+      "description": "Uniform bucket-level access."
+    },
+    "universe_domain": {
+      "description": "API universe domain on a key document."
+    },
+    "user": {
+      "description": "Role login user."
+    },
+    "version": {
+      "description": "SQL engine version."
+    },
+    "vm": {
+      "description": "Derived SSH VPS instance name, name-vm."
+    },
+    "workerPool": {
+      "description": "Cloud Build private worker pool."
+    },
+    "workerRelease": {
+      "description": "Cloud Build worker release channel or version."
+    },
+    "zone": {
+      "description": "Compute Engine zone."
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.compute.network",
+      "name": "vpnbox1-network",
+      "subnetMode": "auto"
+    }
+  ],
+  "oneOf": [
+    {
+      "$ref": "resource/network.schema.json"
+    },
+    {
+      "$ref": "resource/address.schema.json"
+    },
+    {
+      "$ref": "resource/firewall.schema.json"
+    },
+    {
+      "$ref": "resource/disk.schema.json"
+    },
+    {
+      "$ref": "resource/instance.schema.json"
+    },
+    {
+      "$ref": "resource/service-account.schema.json"
+    },
+    {
+      "$ref": "resource/service-account-key.schema.json"
+    },
+    {
+      "$ref": "resource/iam-binding.schema.json"
+    },
+    {
+      "$ref": "resource/enabled-api.schema.json"
+    },
+    {
+      "$ref": "resource/storage-bucket.schema.json"
+    },
+    {
+      "$ref": "resource/cloud-run-service.schema.json"
+    },
+    {
+      "$ref": "resource/app-engine-service.schema.json"
+    },
+    {
+      "$ref": "resource/app-engine.schema.json"
+    },
+    {
+      "$ref": "resource/cloud-function.schema.json"
+    },
+    {
+      "$ref": "resource/pubsub-subscription.schema.json"
+    },
+    {
+      "$ref": "resource/pubsub-topic.schema.json"
+    },
+    {
+      "$ref": "resource/secret-version.schema.json"
+    },
+    {
+      "$ref": "resource/secret.schema.json"
+    },
+    {
+      "$ref": "resource/cloud-build.schema.json"
+    },
+    {
+      "$ref": "workspace/project.schema.json"
+    },
+    {
+      "$ref": "workspace/project-bootstrap.schema.json"
+    },
+    {
+      "$ref": "workspace/console.schema.json"
+    },
+    {
+      "$ref": "workspace/registry-host.schema.json"
+    },
+    {
+      "$ref": "workspace/artifact-image.schema.json"
+    },
+    {
+      "$ref": "workspace/ssh-vps.schema.json"
+    },
+    {
+      "$ref": "role/ssh.schema.json"
+    },
+    {
+      "$ref": "role/sql.schema.json"
+    },
+    {
+      "$ref": "role/rdp.schema.json"
+    },
+    {
+      "$ref": "role/git.schema.json"
+    },
+    {
+      "$ref": "workload.schema.json"
+    },
+    {
+      "$ref": "script/appengine.schema.json"
+    },
+    {
+      "$ref": "script/cloudbuild.schema.json"
+    },
+    {
+      "$ref": "script/cloudrun.schema.json"
+    },
+    {
+      "$ref": "script/cloudshell-bootstrap.schema.json"
+    },
+    {
+      "$ref": "script/cloudshell-ready.schema.json"
+    },
+    {
+      "$ref": "script/cloudshell-start.schema.json"
+    },
+    {
+      "$ref": "script/compute.schema.json"
+    },
+    {
+      "$ref": "script/configure-docker.schema.json"
+    },
+    {
+      "$ref": "script/export.schema.json"
+    },
+    {
+      "$ref": "script/functions.schema.json"
+    },
+    {
+      "$ref": "script/gce-lib.schema.json"
+    },
+    {
+      "$ref": "script/iam.schema.json"
+    },
+    {
+      "$ref": "script/initialize.schema.json"
+    },
+    {
+      "$ref": "script/install.schema.json"
+    },
+    {
+      "$ref": "script/menu.schema.json"
+    },
+    {
+      "$ref": "script/pubsub.schema.json"
+    },
+    {
+      "$ref": "script/pull.schema.json"
+    },
+    {
+      "$ref": "script/push.schema.json"
+    },
+    {
+      "$ref": "script/run.schema.json"
+    },
+    {
+      "$ref": "script/secrets.schema.json"
+    },
+    {
+      "$ref": "script/ssh-vps.schema.json"
+    },
+    {
+      "$ref": "script/storage.schema.json"
+    },
+    {
+      "$ref": "script/tag.schema.json"
+    }
+  ]
+}

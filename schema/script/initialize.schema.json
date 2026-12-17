@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/initialize.schema.json",
+  "title": "initialize.sh",
+  "description": "console/free_tier/initialize.sh enables APIs, IAM, and the Cloud Build staging bucket. Named flags are --region, --skip-apis, --skip-iam, and --skip-bucket.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for free_tier project setup.",
+      "const": "gcp.script.initialize"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/initialize.sh"
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "region": {
+          "description": "Flag --region. Cloud Build staging bucket location. Default us-central1.",
+          "$ref": "../common/defs.schema.json#/$defs/region",
+          "default": "us-central1"
+        },
+        "skipApis": {
+          "description": "Flag --skip-apis. Skip gcloud services enable.",
+          "type": "boolean"
+        },
+        "skipIam": {
+          "description": "Flag --skip-iam. Skip IAM policy bindings.",
+          "type": "boolean"
+        },
+        "skipBucket": {
+          "description": "Flag --skip-bucket. Skip the gs://PROJECT_ID_cloudbuild check.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.initialize",
+      "path": "console/free_tier/initialize.sh",
+      "options": {
+        "region": "us-central1",
+        "skipApis": false,
+        "skipIam": false,
+        "skipBucket": false
+      }
+    }
+  ]
+}

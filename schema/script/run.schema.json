@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/run.schema.json",
+  "title": "run.sh",
+  "description": "Host entry console/run.sh. Runs arguments inside image hahu-gcp-console:local (override with GCP_CONSOLE_IMAGE). No flags. Empty arguments run bash. Credentials are gcp.workspace.console, not fields here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the console runner.",
+      "const": "gcp.script.run"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/run.sh"
+    },
+    "arguments": {
+      "description": "Command words run in the console image, such as gcloud, auth, list. Omit to run bash.",
+      "type": "array",
+      "items": {
+        "description": "One command word.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.run",
+      "path": "console/run.sh",
+      "arguments": [
+        "gcloud",
+        "auth",
+        "list"
+      ]
+    }
+  ]
+}

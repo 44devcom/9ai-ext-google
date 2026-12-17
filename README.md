@@ -14,6 +14,9 @@ kit. Surfaces:
   so host gcloud is not required)
 - Owner service-account bootstrap in [`gce/iam.sh`](gce/iam.sh) for remote
   manage
+- JSON Schema catalog in [`schema/`](schema/) for the GCE resources, Always
+  Free products, VM roles, and workspace objects this unit creates, and for
+  the operator scripts and named options that create them
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=tutorial.md&cloudshell_print=cloudshell-print.txt)
 

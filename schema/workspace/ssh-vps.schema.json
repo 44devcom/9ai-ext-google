@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/workspace/ssh-vps.schema.json",
+  "title": "SSH VPS",
+  "description": "Debian VM, static IP, and TCP 22 created by gce/ssh-vps.sh. Derived names are name-vm, name-network, name-ip, name-fw-ssh, and tag vpnbox-name. Boot disk type is pd-balanced. There is no startup script and no software install. Defaults are zone europe-west1-b, region europe-west1, machine type e2-small, 20 GB disk, user debian, image debian-12 from debian-cloud.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "zone",
+    "region",
+    "machineType",
+    "diskGb",
+    "sshUser",
+    "imageFamily",
+    "imageProject",
+    "bootDiskType"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for the SSH VPS composition.",
+      "const": "gcp.workspace.sshVps"
+    },
+    "name": {
+      "description": "Operator name. Must match ^[a-z][a-z0-9-]{0,30}$.",
+      "$ref": "../common/defs.schema.json#/$defs/sshVpsName"
+    },
+    "zone": {
+      "description": "Instance zone. Default europe-west1-b or CLOUDSDK_COMPUTE_ZONE.",
+      "$ref": "../common/defs.schema.json#/$defs/zone"
+    },
+    "region": {
+      "description": "Address region. Default europe-west1 or CLOUDSDK_COMPUTE_REGION.",
+      "$ref": "../common/defs.schema.json#/$defs/region"
+    },
+    "machineType": {
+      "description": "Machine type. Default e2-small.",
+      "type": "string",
+      "minLength": 1,
+      "default": "e2-small"
+    },
+    "diskGb": {
+      "description": "Boot disk size in GB. Default 20.",
+      "type": "integer",
+      "minimum": 1,
+      "default": 20
+    },
+    "sshUser": {
+      "description": "SSH user printed in ssh=. Default debian.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+      "default": "debian"
+    },
+    "imageFamily": {
+      "description": "Boot image family. ssh-vps.sh uses debian-12.",
+      "const": "debian-12"
+    },
+    "imageProject": {
+      "description": "Boot image project. ssh-vps.sh uses debian-cloud.",
+      "const": "debian-cloud"
+    },
+    "bootDiskType": {
+      "description": "Boot disk type. ssh-vps.sh uses pd-balanced.",
+      "const": "pd-balanced"
+    },
+    "vm": {
+      "description": "Instance name. ssh-vps.sh uses name-vm.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}-vm$"
+    },
+    "network": {
+      "description": "VPC name. ssh-vps.sh uses name-network.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}-network$"
+    },
+    "address": {
+      "description": "Reserved address name. ssh-vps.sh uses name-ip.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}-ip$"
+    },
+    "firewall": {
+      "description": "SSH firewall rule name. ssh-vps.sh uses name-fw-ssh.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}-fw-ssh$"
+    },
+    "tag": {
+      "description": "Network tag. ssh-vps.sh uses vpnbox-name.",
+      "type": "string",
+      "pattern": "^vpnbox-[a-z][a-z0-9-]{0,30}$"
+    },
+    "extraPorts": {
+      "description": "Extra allow specs from --extra-ports, such as tcp:9418 and udp:1194.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "One extra allow entry.",
+        "$ref": "../common/defs.schema.json#/$defs/portAllow"
+      }
+    },
+    "authorizedKey": {
+      "description": "One OpenSSH public key injected as metadata ssh-keys. Not a private key.",
+      "type": "string",
+      "pattern": "^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521) [A-Za-z0-9+/=]+(?: .*)?$"
+    },
+    "startupScript": {
+      "description": "ssh-vps.sh does not set a startup script.",
+      "const": false
+    },
+    "staticIp": {
+      "description": "Observed reserved IPv4 printed as static_ip=. Not required on input.",
+      "type": "string",
+      "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+    },
+    "ssh": {
+      "description": "Observed login printed as ssh=. Not required on input.",
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_-]{0,31}@(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.workspace.sshVps",
+      "name": "vpnbox1",
+      "zone": "europe-west1-b",
+      "region": "europe-west1",
+      "machineType": "e2-small",
+      "diskGb": 20,
+      "sshUser": "debian",
+      "imageFamily": "debian-12",
+      "imageProject": "debian-cloud",
+      "bootDiskType": "pd-balanced",
+      "vm": "vpnbox1-vm",
+      "network": "vpnbox1-network",
+      "address": "vpnbox1-ip",
+      "firewall": "vpnbox1-fw-ssh",
+      "tag": "vpnbox-vpnbox1",
+      "extraPorts": [
+        {
+          "protocol": "tcp",
+          "ports": [
+            "9418"
+          ]
+        },
+        {
+          "protocol": "udp",
+          "ports": [
+            "1194"
+          ]
+        }
+      ],
+      "authorizedKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyForSchemaOnly example@host",
+      "startupScript": false,
+      "staticIp": "203.0.113.10",
+      "ssh": "debian@203.0.113.10"
+    }
+  ]
+}

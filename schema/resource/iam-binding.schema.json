@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/iam-binding.schema.json",
+  "title": "IAM binding",
+  "description": "One member and role granted by iam.sh or free_tier/initialize.sh. Project bindings from initialize.sh use condition None. The role enum is the set this checkout grants, not every GCP role.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "scope",
+    "member",
+    "role"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for one IAM binding.",
+      "const": "gcp.iam.binding"
+    },
+    "scope": {
+      "description": "Where the binding is attached. project is a project policy. serviceAccount is a binding on the owner service account, used for Token Creator.",
+      "enum": [
+        "project",
+        "serviceAccount"
+      ]
+    },
+    "member": {
+      "description": "Member string, user:email or serviceAccount:email.",
+      "type": "string",
+      "pattern": "^(user|serviceAccount):\\S+@\\S+$"
+    },
+    "role": {
+      "description": "Role granted by this checkout.",
+      "enum": [
+        "roles/owner",
+        "roles/iam.serviceAccountTokenCreator",
+        "roles/cloudbuild.builds.builder",
+        "roles/storage.admin",
+        "roles/storage.objectViewer",
+        "roles/logging.logWriter",
+        "roles/artifactregistry.writer"
+      ]
+    },
+    "condition": {
+      "description": "IAM condition. Project bindings from initialize.sh pass --condition=None.",
+      "const": "None"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.iam.binding",
+      "scope": "project",
+      "member": "serviceAccount:123456789012@cloudbuild.gserviceaccount.com",
+      "role": "roles/cloudbuild.builds.builder",
+      "condition": "None"
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "description": "Project-scoped binding.",
+            "const": "project"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "condition"
+        ],
+        "properties": {
+          "condition": {
+            "description": "Unconditional project binding.",
+            "const": "None"
+          }
+        }
+      }
+    }
+  ]
+}

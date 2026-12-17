@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/firewall.schema.json",
+  "title": "Ingress firewall rule",
+  "description": "Ingress firewall rule created by gce_ensure_firewall. The helper sets direction INGRESS, priority 1000, a target tag, and one --allow spec.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "network",
+    "targetTags",
+    "allow"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for an ingress firewall rule.",
+      "const": "gcp.compute.firewall"
+    },
+    "name": {
+      "description": "Firewall rule name.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "network": {
+      "description": "VPC network the rule attaches to.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "targetTags": {
+      "description": "Instance tags that receive this rule. At least one. ssh-vps.sh uses vpnbox-<name>.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "description": "A target tag.",
+        "$ref": "../common/defs.schema.json#/$defs/resourceName"
+      }
+    },
+    "allow": {
+      "description": "Allowed ingress traffic. Each item is the object form of a gcloud --allow value such as tcp:22.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "One protocol and optional ports.",
+        "$ref": "../common/defs.schema.json#/$defs/portAllow"
+      }
+    },
+    "direction": {
+      "description": "Traffic direction. gce_ensure_firewall always creates INGRESS rules.",
+      "const": "INGRESS"
+    },
+    "priority": {
+      "description": "Rule priority from 0 through 65535. The helper uses 1000.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535,
+      "default": 1000
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.compute.firewall",
+      "name": "vpnbox1-fw-ssh",
+      "network": "vpnbox1-network",
+      "targetTags": [
+        "vpnbox-vpnbox1"
+      ],
+      "allow": [
+        {
+          "protocol": "tcp",
+          "ports": [
+            "22"
+          ]
+        }
+      ],
+      "direction": "INGRESS",
+      "priority": 1000
+    }
+  ]
+}

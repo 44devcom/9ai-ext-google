@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/instance.schema.json",
+  "title": "Compute Engine instance",
+  "description": "Compute Engine VM. gce_ensure_instance requires a zone and, on create, machine type, network, tags, image family and project, boot disk size and type, and an address. Create always passes --no-shielded-vtpm and --no-shielded-integrity-monitoring. Always Free covers one non-preemptible e2-micro in us-west1, us-central1, or us-east1. This schema does not enforce that envelope. Unlisted gcloud flags are outside the model.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "zone",
+    "machineType",
+    "network",
+    "tags",
+    "bootDisk",
+    "shieldedVtpm",
+    "shieldedIntegrityMonitoring"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a Compute Engine instance.",
+      "const": "gcp.compute.instance"
+    },
+    "name": {
+      "description": "Instance name. Uses the ssh-vps.sh name pattern ^[a-z][a-z0-9-]{0,30}$.",
+      "$ref": "../common/defs.schema.json#/$defs/sshVpsName"
+    },
+    "zone": {
+      "description": "Zone where the instance is created.",
+      "$ref": "../common/defs.schema.json#/$defs/zone"
+    },
+    "machineType": {
+      "description": "Machine type, such as e2-micro (Always Free shape) or e2-small (ssh-vps.sh default).",
+      "type": "string",
+      "minLength": 1
+    },
+    "network": {
+      "description": "VPC network name passed to --network.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "tags": {
+      "description": "Network tags. At least one. Firewall target tags select these.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "description": "One network tag.",
+        "$ref": "../common/defs.schema.json#/$defs/resourceName"
+      }
+    },
+    "image": {
+      "description": "Specific boot image. Use this or imageFamily plus imageProject, not both.",
+      "type": "string",
+      "minLength": 1
+    },
+    "imageFamily": {
+      "description": "Boot image family, used with imageProject.",
+      "type": "string",
+      "minLength": 1
+    },
+    "imageProject": {
+      "description": "Project that hosts the boot image family, such as debian-cloud or windows-cloud.",
+      "type": "string",
+      "minLength": 1
+    },
+    "bootDisk": {
+      "description": "Boot disk. A gcp.compute.disk with size and type.",
+      "$ref": "disk.schema.json"
+    },
+    "address": {
+      "description": "Name of the reserved external address. Mutually exclusive with noExternalAddress.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "noExternalAddress": {
+      "description": "True creates the instance with --no-address. Mutually exclusive with address. External IPv4 is outside the Always Free envelope.",
+      "const": true
+    },
+    "subnet": {
+      "description": "Subnet name when the network is custom mode. Auto-mode networks do not need it.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "networkTier": {
+      "description": "External IP network tier.",
+      "enum": [
+        "PREMIUM",
+        "STANDARD"
+      ]
+    },
+    "serviceAccount": {
+      "description": "Email of the service account attached to the instance.",
+      "type": "string",
+      "pattern": "^[^@\\s]+@[^@\\s]+$"
+    },
+    "scopes": {
+      "description": "OAuth scopes for the attached service account. gcloud aliases such as cloud-platform are allowed.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "A scope URL or gcloud scope alias.",
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "metadata": {
+      "description": "Instance metadata. ssh-vps.sh writes ssh-keys when a public key is supplied.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "Map value.",
+        "type": "string"
+      },
+      "propertyNames": {
+        "description": "Metadata key, such as ssh-keys.",
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,127}$"
+      }
+    },
+    "labels": {
+      "description": "Instance labels.",
+      "$ref": "../common/defs.schema.json#/$defs/labels"
+    },
+    "description": {
+      "description": "Human-readable description stored on the instance.",
+      "type": "string"
+    },
+    "canIpForward": {
+      "description": "Enable IP forwarding on the instance.",
+      "type": "boolean"
+    },
+    "preemptible": {
+      "description": "Create a preemptible instance. Always Free compute requires a non-preemptible e2-micro.",
+      "type": "boolean"
+    },
+    "provisioningModel": {
+      "description": "Provisioning model.",
+      "enum": [
+        "STANDARD",
+        "SPOT"
+      ]
+    },
+    "shieldedVtpm": {
+      "description": "Virtual trusted platform module. gce_ensure_instance always disables it.",
+      "const": false
+    },
+    "shieldedIntegrityMonitoring": {
+      "description": "Shielded integrity monitoring. gce_ensure_instance always disables it.",
+      "const": false
+    },
+    "shieldedSecureBoot": {
+      "description": "Secure Boot. Left at the image default unless set.",
+      "type": "boolean"
+    },
+    "deletionProtection": {
+      "description": "Protect the instance from deletion.",
+      "type": "boolean"
+    },
+    "additionalDisks": {
+      "description": "Disks attached besides the boot disk.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "An extra disk.",
+        "$ref": "disk.schema.json"
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.compute.instance",
+      "name": "vpnbox1",
+      "zone": "europe-west1-b",
+      "machineType": "e2-small",
+      "network": "vpnbox1-network",
+      "tags": [
+        "vpnbox-vpnbox1"
+      ],
+      "imageFamily": "debian-12",
+      "imageProject": "debian-cloud",
+      "bootDisk": {
+        "kind": "gcp.compute.disk",
+        "name": "vpnbox1-boot",
+        "sizeGb": 20,
+        "type": "pd-balanced",
+        "boot": true,
+        "autoDelete": true
+      },
+      "address": "vpnbox1-ip",
+      "shieldedVtpm": false,
+      "shieldedIntegrityMonitoring": false,
+      "labels": {
+        "app": "vpnbox"
+      },
+      "description": "Debian SSH host"
+    }
+  ],
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "required": [
+            "image"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "imageFamily"
+                ]
+              },
+              {
+                "required": [
+                  "imageProject"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "imageFamily",
+            "imageProject"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "image"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "required": [
+            "address"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "noExternalAddress"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "noExternalAddress"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "address"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

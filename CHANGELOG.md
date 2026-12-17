@@ -10,6 +10,11 @@ Do not recap other units here.
 
 ### Changed
 
+- `console/free_tier/menu.sh` sizes each dialog from the current terminal
+  window. Question defaults come from that script's `--help`.
+- Console image base is `debian:13-slim`. `console/scripts/install.sh` installs
+  `google-cloud-cli` in that image and on a Debian or Ubuntu host.
+  `gce/cloudshell-ready.sh` runs the installer only when `gcloud` is missing.
 - Open in Cloud Shell uses `cloudshell_tutorial=tutorial.md` (workspace-relative,
   same rule as the print file). `cloudshell_open` joins that path onto
   workspace `gce`; `gce/tutorial.md` looked for `gce/gce/tutorial.md`.
@@ -24,6 +29,11 @@ Do not recap other units here.
 
 ### Added
 
+- JSON Schema for operator scripts and their named options under `schema/script/`.
+  Each kind is `gcp.script.*`. Unnamed flags a script forwards stay out of the schema.
+- `console/free_tier/menu.sh` selects free_tier scripts with checkboxes
+  (Run, Run All) and edits each script's questions in one inputmenu.
+  Option catalog: `console/free_tier/menu_options.sh`.
 - Always Free create scripts under `console/free_tier/` for Secret Manager,
   Pub/Sub, Cloud Run (request-based billing), 1st-gen Cloud Run functions,
   and App Engine Standard. `storage.sh` and `compute.sh` help text states

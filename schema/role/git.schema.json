@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/role/git.schema.json",
+  "title": "Git role",
+  "description": "Turns a VM into a Git server. Transport selects the port: ssh 22, https 443, git daemon 9418. ssh-vps.sh extra port tcp:9418 is the git daemon port. The role records the repo root and access mode and does not contain install steps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "transport",
+    "repoRoot",
+    "port"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a Git server role.",
+      "const": "gcp.role.git"
+    },
+    "transport": {
+      "description": "How clients reach the repositories.",
+      "enum": [
+        "ssh",
+        "https",
+        "git"
+      ]
+    },
+    "repoRoot": {
+      "description": "Absolute directory on the guest that holds repositories, such as /srv/git.",
+      "type": "string",
+      "pattern": "^/\\S+$"
+    },
+    "port": {
+      "description": "Listen port. Constrained by transport.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "user": {
+      "description": "Unix user that owns the repositories.",
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_-]{0,31}$"
+    },
+    "access": {
+      "description": "Whether anonymous clients may read. authenticated requires a login.",
+      "enum": [
+        "public",
+        "authenticated"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.role.git",
+      "transport": "git",
+      "repoRoot": "/srv/git",
+      "port": 9418,
+      "user": "git",
+      "access": "authenticated"
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "transport"
+        ],
+        "properties": {
+          "transport": {
+            "description": "Git transport ssh.",
+            "const": "ssh"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "port"
+        ],
+        "properties": {
+          "port": {
+            "description": "ssh listens on TCP 22.",
+            "const": 22
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "transport"
+        ],
+        "properties": {
+          "transport": {
+            "description": "Git transport https.",
+            "const": "https"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "port"
+        ],
+        "properties": {
+          "port": {
+            "description": "https listens on TCP 443.",
+            "const": 443
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "transport"
+        ],
+        "properties": {
+          "transport": {
+            "description": "Git transport git.",
+            "const": "git"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "port"
+        ],
+        "properties": {
+          "port": {
+            "description": "git listens on TCP 9418.",
+            "const": 9418
+          }
+        }
+      }
+    }
+  ]
+}

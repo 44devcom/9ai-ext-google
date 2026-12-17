@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/menu.schema.json",
+  "title": "menu.sh",
+  "description": "Dialog launcher console/free_tier/menu.sh. No flags. --help prints usage and does not open dialog. Questions for each script live on that script's schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the free_tier dialog.",
+      "const": "gcp.script.menu"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/menu.sh"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.menu",
+      "path": "console/free_tier/menu.sh"
+    }
+  ]
+}
