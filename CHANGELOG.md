@@ -10,6 +10,8 @@ Do not recap other units here.
 
 ### Changed
 
+- Open in Cloud Shell uses `cloudshell_tutorial=gce/tutorial.md` (path from the
+  clone root). The console README no longer links to private 44gcp.
 - `gce/iam.sh ensure-owner-sa` succeeds when org policy blocks service account
   keys: grants `roles/iam.serviceAccountTokenCreator` to the active principal
   and prints `gcloud` impersonation instructions instead of failing bootstrap.
@@ -20,6 +22,10 @@ Do not recap other units here.
 
 ### Added
 
+- Always Free create scripts under `console/free_tier/` for Secret Manager,
+  Pub/Sub, Cloud Run (request-based billing), 1st-gen Cloud Run functions,
+  and App Engine Standard. `storage.sh` and `compute.sh` help text states
+  the rest of those free allowances. Tests: `console/free_tier/test-free-tier.sh`.
 - `gce/ssh-vps.sh` create/reuse Debian GCE VM + static IP + TCP 22 (optional
   `--extra-ports`, `--ssh-pubkey`). No startup-script. If host has no
   `gcloud`, wraps `console/run.sh` (Docker console). Tests: `gce/test-ssh-vps.sh`.

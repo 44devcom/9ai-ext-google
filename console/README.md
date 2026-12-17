@@ -1,7 +1,7 @@
 # GCP console (`packages/ext/google/console`)
 
 Run `gcloud`, `gsutil`, and `bq` in Docker using a service account JSON.
-Adapted from [44gcp](https://github.com/44devcom/44gcp) for this monorepo.
+Adapted from 44gcp.
 
 Also provides thin Artifact Registry helpers so host Docker can pull/push/tag
 images after `gcloud auth configure-docker`.

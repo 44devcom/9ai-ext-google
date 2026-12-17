@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time (idempotent) project setup for free_tier compute + Cloud Build.
+# One-time (idempotent) project setup for free_tier scripts.
 set -euo pipefail
 
 # shellcheck source=../scripts/img/_common.sh
@@ -13,6 +13,11 @@ APIS=(
   storage.googleapis.com
   logging.googleapis.com
   artifactregistry.googleapis.com
+  secretmanager.googleapis.com
+  pubsub.googleapis.com
+  run.googleapis.com
+  cloudfunctions.googleapis.com
+  appengine.googleapis.com
 )
 
 # Cloud Build service agent (staging bucket, build orchestration).
@@ -33,7 +38,7 @@ usage() {
 Usage:
   initialize.sh [--region REGION] [--skip-apis] [--skip-iam] [--skip-bucket]
 
-Enable APIs and IAM needed for free_tier scripts (compute.sh, cloudbuild.sh).
+Enable APIs and IAM needed for the free_tier scripts.
 
 Requires a credential that can enable services and set project IAM
 (typically Owner or roles/owner on the billing project).
@@ -48,7 +53,8 @@ Options:
 Reads project from GCP_PROJECT or gcloud config (via console/.env credentials).
 
 Sets:
-  APIs: Cloud Build, Compute, Storage, Logging, Artifact Registry
+  APIs: Cloud Build, Compute, Storage, Logging, Artifact Registry,
+    Secret Manager, Pub/Sub, Cloud Run, Cloud Functions, App Engine
   IAM on PROJECT_NUMBER@cloudbuild.gserviceaccount.com:
     cloudbuild.builds.builder, storage.admin
   IAM on PROJECT_NUMBER-compute@developer.gserviceaccount.com:
@@ -202,6 +208,12 @@ done.
 Next:
   free_tier/compute.sh          # e2-micro VM (Always Free US regions)
   free_tier/cloudbuild.sh ...   # Cloud Build submit (e2-standard-2)
+  free_tier/storage.sh BUCKET   # Standard bucket, 5 GB Always Free (us-central1, us-east1, us-west1)
+  free_tier/secrets.sh SECRET   # Secret Manager secret (6 active versions)
+  free_tier/pubsub.sh TOPIC     # Pub/Sub topic (10 GiB of messages)
+  free_tier/cloudrun.sh SERVICE # Cloud Run service, request-based billing
+  free_tier/functions.sh NAME   # Cloud Run functions, 1st gen
+  free_tier/appengine.sh        # App Engine Standard create/deploy
   car24/scripts/cloudbuild-test.sh api
 
 Cloud Build configs use logging: LEGACY and DOCKER_BUILDKIT=1 (see car24/cloudbuild*.yaml).
