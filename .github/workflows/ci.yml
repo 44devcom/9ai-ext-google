@@ -19,6 +19,11 @@ jobs:
           echo "9ai-ext-google is console-only (file-presence gate)."
           find console -type f | sort
 
+  schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
       - name: Schema check
         run: |
           set -euo pipefail

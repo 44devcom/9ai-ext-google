@@ -129,13 +129,24 @@ def resolve_pointer(doc, pointer):
     return cur
 
 
-def referenced_def(pointer):
+def def_locations(pointer):
+    # Every $defs entry a pointer refers to or passes through.
+    # #/$defs/outer/$defs/inner -> both entries, not only the first name.
     if not pointer.startswith("#/"):
-        return None
+        return []
     parts = [unescape(part) for part in pointer[2:].split("/")]
-    if len(parts) >= 2 and parts[0] == "$defs":
-        return parts[1]
-    return None
+    locations = []
+    built = []
+    i = 0
+    while i < len(parts):
+        built.append(parts[i])
+        if parts[i] == "$defs" and i + 1 < len(parts):
+            built.append(parts[i + 1])
+            locations.append("#/" + "/".join(pointer_token(part) for part in built))
+            i += 2
+            continue
+        i += 1
+    return locations
 
 
 def resolve_ref(current, ref, id_to_file):
@@ -167,17 +178,29 @@ def walk_refs(node, rel, container, pointer, found, defs):
         raw_defs = node.get("$defs")
         if isinstance(raw_defs, dict):
             for name, sub in raw_defs.items():
-                defs.add((rel, name))
+                def_pointer = child_pointer(child_pointer(pointer, "$defs"), name)
+                defs.add((rel, def_pointer))
                 walk_refs(
                     sub,
                     rel,
-                    ("def", rel, name),
-                    child_pointer(child_pointer(pointer, "$defs"), name),
+                    ("def", rel, def_pointer),
+                    def_pointer,
                     found,
                     defs,
                 )
         for key, value in node.items():
             if key == "$defs":
+                continue
+            # examples and default are instances, not schemas.
+            if key in ("examples", "default"):
+                continue
+            # oneOf in the catalog is derived. A stale entry must not
+            # fail resolution or keep a file alive; drift handles it.
+            if (
+                rel == "catalog.schema.json"
+                and key == "oneOf"
+                and pointer in ("", "#")
+            ):
                 continue
             walk_refs(value, rel, container, child_pointer(pointer, key), found, defs)
     elif isinstance(node, list):
@@ -280,14 +303,23 @@ for container, rel, pointer, ref in found:
     if resolve_pointer(by_file[target], target_pointer) is None:
         errors.append(f"$ref pointer not found in {rel}{pointer}: {ref}")
         continue
-    edges.append((container, target, referenced_def(target_pointer)))
+    edges.append((container, target, def_locations(target_pointer)))
 
-used_files = {"catalog.schema.json"}
+# Kind files are roots: the derived catalog references them even when the
+# on-disk catalog is stale. Otherwise a new kind looks unreferenced and
+# --write cannot add it.
+kind_files = set()
+for rel, schema in docs:
+    kind = schema.get("properties", {}).get("kind", {}).get("const")
+    if isinstance(kind, str):
+        kind_files.add(rel)
+
+used_files = {"catalog.schema.json"} | kind_files
 used_defs = set()
 changed = True
 while changed:
     changed = False
-    for container, target, def_name in edges:
+    for container, target, locations in edges:
         if container[0] == "file":
             source_used = container[1] in used_files
         else:
@@ -297,16 +329,17 @@ while changed:
         if target not in used_files:
             used_files.add(target)
             changed = True
-        if def_name is not None and (target, def_name) not in used_defs:
-            used_defs.add((target, def_name))
-            changed = True
+        for location in locations:
+            if (target, location) not in used_defs:
+                used_defs.add((target, location))
+                changed = True
 
 for rel, _schema in docs:
     if rel not in used_files:
         errors.append(f"unreferenced schema: {rel}")
-for rel, name in sorted(all_defs):
-    if (rel, name) not in used_defs:
-        errors.append(f"unreferenced $def: {rel}#/$defs/{name}")
+for rel, def_pointer in sorted(all_defs):
+    if (rel, def_pointer) not in used_defs:
+        errors.append(f"unreferenced $def: {rel}{def_pointer}")
 
 leaves = []
 seen_kinds = {}
@@ -369,7 +402,7 @@ for rel, schema in docs:
         errors.append("\n".join(detail))
 
 
-def validate_examples():
+def validate_examples(catalog_schema):
     try:
         from jsonschema import Draft202012Validator
         from jsonschema.exceptions import ValidationError
@@ -378,8 +411,16 @@ def validate_examples():
         sys.stderr.write("python3 -m pip install --user 'jsonschema>=4.18'\n")
         return False
 
+    # The on-disk catalog oneOf can point at a kind that was just added or
+    # removed. Validate the catalog example against the derived union.
+    def live_schema(rel, schema):
+        if rel == "catalog.schema.json":
+            return catalog_schema
+        return schema
+
     registry = Registry()
     for _rel, schema in docs:
+        schema = live_schema(_rel, schema)
         schema_id = schema.get("$id")
         if not isinstance(schema_id, str):
             continue
@@ -418,17 +459,12 @@ def validate_examples():
                 walk(value, rel, schema_id, child_pointer(pointer, str(index)))
 
     for rel, schema in docs:
+        schema = live_schema(rel, schema)
         schema_id = schema.get("$id")
         if isinstance(schema_id, str):
             walk(schema, rel, schema_id, "")
     return True
 
-
-ref_broken = any(
-    error.startswith(("unresolved $ref", "bad $ref", "$ref pointer"))
-    for error in errors
-)
-examples_ok = True if ref_broken else validate_examples()
 
 catalog = copy.deepcopy(by_file["catalog.schema.json"])
 descriptions = {}
@@ -455,6 +491,12 @@ catalog["properties"] = new_props
 catalog["oneOf"] = [
     {"$ref": rel} for _kind, rel, _schema in sorted(leaves, key=lambda item: item[1])
 ]
+
+ref_broken = any(
+    error.startswith(("unresolved $ref", "bad $ref", "$ref pointer"))
+    for error in errors
+)
+examples_ok = True if ref_broken else validate_examples(catalog)
 
 catalog_out.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
 

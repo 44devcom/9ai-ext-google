@@ -9,10 +9,24 @@ check:
     - test -f console/Dockerfile
     - echo "9ai-ext-google is console-only (file-presence gate)."
     - find console -type f | sort
+
+schema:
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "master" && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == "master"
+  script:
     - |
-      if ! command -v jq >/dev/null 2>&1; then
-        sudo apt-get update
-        sudo apt-get install -y jq
+      if ! command -v jq >/dev/null 2>&1 || ! python3 -m pip --version >/dev/null 2>&1; then
+        if command -v sudo >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends jq python3 python3-pip
+        else
+          apt-get update
+          apt-get install -y --no-install-recommends jq python3 python3-pip
+        fi
       fi
     - python3 -m pip install 'jsonschema>=4.18' || python3 -m pip install --break-system-packages 'jsonschema>=4.18'
     - bash schema/test-schema.sh
