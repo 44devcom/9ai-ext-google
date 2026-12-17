@@ -186,7 +186,8 @@ combined="$(run_ready "$work" 2>&1)"
 missing_status=$?
 set -e
 assert_eq "missing tutorial exit status" "$missing_status" "1"
-assert_contains "missing tutorial message" "$combined" "tutorial.md is missing"
+assert_contains "missing tutorial message" "$combined" "tutorial not found: tutorial.md"
+assert_contains "missing tutorial names an invocation" "$combined" "./cloudshell-ready.sh --tutorial tutorial.md"
 [[ ! -s "$BOOT_LOG" ]] && echo "OK bootstrap skipped when tutorial.md is missing" || {
   echo "FAIL bootstrap skipped when tutorial.md is missing"
   fail=1
@@ -283,6 +284,198 @@ set -e
 assert_eq "bootstrap failure exit status" "$boot_fail_status" "7"
 assert_contains "bootstrap failure asks to re-run ready" "$combined" "run: ./cloudshell-ready.sh"
 assert_not_contains "bootstrap failure is not a ready status" "$combined" "ready:"
+
+help_out="$(bash "$ROOT/cloudshell-ready.sh" --help)"
+assert_contains "ready help Examples" "$help_out" "Examples:"
+assert_contains "ready help bootstrap" "$help_out" "--bootstrap"
+boot_help="$(bash "$ROOT/cloudshell-bootstrap.sh" --help)"
+assert_contains "bootstrap help Examples" "$boot_help" "Examples:"
+assert_contains "bootstrap help iam" "$boot_help" "--iam"
+start_help="$(bash "$ROOT/cloudshell-start.sh" --help)"
+assert_contains "start help Examples" "$start_help" "Examples:"
+assert_contains "start help precedence" "$start_help" "flag, then the environment variable, then the default"
+
+injected="$tmpdir/injected-bootstrap.sh"
+cat > "$injected" << 'EOF'
+#!/bin/bash
+printf '%s\n' "injected-bootstrap $*" >> "${BOOT_LOG:?}"
+printf '%s\n' '{"type":"service_account"}' > ./nineai-remote-owner.key.json
+exit 0
+EOF
+chmod 755 "$injected"
+work="$(WITH_TUTORIAL=1 new_work)"
+combined="$(BOOT_MODE=key run_ready "$work" --bootstrap "$injected")" || {
+  echo "FAIL --bootstrap exits 0"
+  fail=1
+  combined=""
+}
+assert_contains "bootstrap flag selected" "$(cat "$BOOT_LOG")" "injected-bootstrap"
+assert_not_contains "PATH bootstrap not used" "$(cat "$BOOT_LOG")" "path-bootstrap"
+
+work="$(WITH_TUTORIAL=1 new_work)"
+: > "$CLOUD_LOG"
+: > "$BOOT_LOG"
+combined="$(
+  cd "$work"
+  env PATH="${stub_bin}:/usr/bin:/bin" \
+    CLOUD_LOG="$CLOUD_LOG" \
+    BOOT_LOG="$BOOT_LOG" \
+    GCLOUD_ACCOUNT=user@example.com \
+    BOOT_MODE=key \
+    LAUNCH_TUTORIAL=1 \
+    ./cloudshell-ready.sh --launch-tutorial 0
+)" || {
+  echo "FAIL --launch-tutorial 0 exits 0"
+  fail=1
+  combined=""
+}
+[[ ! -s "$CLOUD_LOG" ]] && echo "OK --launch-tutorial wins over LAUNCH_TUTORIAL" || {
+  echo "FAIL --launch-tutorial wins over LAUNCH_TUTORIAL"
+  fail=1
+}
+assert_contains "bootstrap still runs when flag skips tutorial" "$(cat "$BOOT_LOG")" "path-bootstrap"
+
+# A relative --tutorial is resolved from the caller's directory, before cd.
+work="$(WITH_TUTORIAL=1 new_work)"
+mkdir -p "$work/sub"
+: > "$CLOUD_LOG"
+: > "$BOOT_LOG"
+rel_tut="$(
+  cd "$work/sub"
+  env PATH="${stub_bin}:/usr/bin:/bin" \
+    CLOUD_LOG="$CLOUD_LOG" \
+    BOOT_LOG="$BOOT_LOG" \
+    GCLOUD_ACCOUNT=user@example.com \
+    BOOT_MODE=key \
+    "$work/cloudshell-ready.sh" --tutorial ../tutorial.md
+)" || {
+  echo "FAIL relative --tutorial exits 0"
+  fail=1
+  rel_tut=""
+}
+assert_contains "relative tutorial is opened" "$(cat "$CLOUD_LOG")" "tutorial.md"
+assert_contains "relative tutorial still bootstraps" "$(cat "$BOOT_LOG")" "path-bootstrap"
+assert_not_contains "relative tutorial is not the missing-file error" "$rel_tut" "tutorial not found"
+
+set +e
+empty_tut="$(bash "$ROOT/cloudshell-ready.sh" --tutorial= 2>&1)"
+empty_tut_rc=$?
+set -e
+[[ "$empty_tut_rc" -ne 0 ]] && echo "OK empty --tutorial= fails" || {
+  echo "FAIL empty --tutorial= fails"
+  fail=1
+}
+assert_contains "empty --tutorial= names an invocation" "$empty_tut" "./cloudshell-ready.sh --tutorial tutorial.md"
+
+bdir="$tmpdir/bootrel"
+mkdir -p "$bdir/gce" "$bdir/elsewhere"
+printf '%s\n' '#!/bin/bash' > "$bdir/gce/lib.sh"
+printf '%s\n' '#!/bin/bash' > "$bdir/gce/iam.sh"
+cp "$ROOT/cloudshell-bootstrap.sh" "$bdir/gce/cloudshell-bootstrap.sh"
+chmod 755 "$bdir/gce/"*
+cat > "$bdir/elsewhere/iam.sh" << 'EOF'
+#!/bin/bash
+printf '%s\n' "$*"
+exit 0
+EOF
+chmod 755 "$bdir/elsewhere/iam.sh"
+rel_iam="$(cd "$bdir" && ./gce/cloudshell-bootstrap.sh --iam elsewhere/iam.sh --dry-run --project p)" || {
+  echo "FAIL relative --iam exits 0"
+  fail=1
+  rel_iam=""
+}
+assert_eq "relative --iam forwards dry-run" "$rel_iam" "ensure-owner-sa --dry-run --project p"
+
+notty_bin="$tmpdir/notty-bin"
+mkdir -p "$notty_bin"
+cat > "$notty_bin/git" << 'EOF'
+#!/bin/bash
+exit 1
+EOF
+chmod 755 "$notty_bin/git"
+set +e
+notty_out="$(PATH="$notty_bin" REPO_SLUG=from-env "$(command -v bash)" "$ROOT/cloudshell-start.sh" --repo-slug from-flag </dev/null 2>"$tmpdir/notty.err")"
+notty_rc=$?
+set -e
+notty_err="$(cat "$tmpdir/notty.err")"
+[[ "$notty_rc" -ne 0 ]] && echo "OK non-TTY without token fails" || {
+  echo "FAIL non-TTY without token fails"
+  fail=1
+}
+assert_contains "flag slug wins over REPO_SLUG" "$notty_out" "from-flag"
+assert_not_contains "env slug did not win" "$notty_out" "from-env"
+assert_contains "non-TTY names gh auth login" "$notty_err" "gh auth login -p https -w"
+assert_not_contains "non-TTY does not prompt" "$notty_err" "GitHub token:"
+
+token_bin="$tmpdir/token-bin"
+mkdir -p "$token_bin"
+token_file="$tmpdir/github.token"
+printf '%s\n' 'from-file-token' > "$token_file"
+cred_log="$tmpdir/git-cred.log"
+: > "$cred_log"
+cat > "$token_bin/git" << 'EOF'
+#!/bin/bash
+log="${GIT_CRED_LOG:?}"
+if [[ "${1:-}" == credential && "${2:-}" == approve ]]; then
+  cat >> "$log"
+  exit 0
+fi
+if [[ "${1:-}" == config ]]; then
+  exit 0
+fi
+if [[ "${1:-}" == ls-remote ]]; then
+  if grep -q 'password=from-file-token' "$log"; then
+    exit 0
+  fi
+  exit 1
+fi
+if [[ "${1:-}" == clone ]]; then
+  printf 'git-clone %s\n' "$*" >> "$log"
+  dest="${5:-}"
+  mkdir -p "${dest}/gce"
+  printf '%s\n' '#!/bin/bash' 'exit 0' > "${dest}/gce/cloudshell-ready.sh"
+  chmod 755 "${dest}/gce/cloudshell-ready.sh"
+  exit 0
+fi
+printf 'git-unhandled %s\n' "$*" >> "$log"
+exit 1
+EOF
+cat > "$token_bin/gh" << 'EOF'
+#!/bin/bash
+printf 'gh %s\n' "$*" >> "${GIT_CRED_LOG:?}"
+if [[ "${1:-}" == auth && "${2:-}" == status ]]; then
+  exit 0
+fi
+if [[ "${1:-}" == repo && "${2:-}" == view ]]; then
+  exit 1
+fi
+exit 0
+EOF
+chmod 755 "$token_bin/git" "$token_bin/gh"
+token_dest="$tmpdir/token-dest"
+set +e
+token_out="$(
+  PATH="$token_bin:/usr/bin:/bin" \
+    GH_TOKEN=from-env-token \
+    GIT_CRED_LOG="$cred_log" \
+    bash "$ROOT/cloudshell-start.sh" \
+      --token-file "$token_file" \
+      --repo-https https://example.invalid/private.git \
+      --dest "$token_dest" \
+      --launch-tutorial 0 \
+      </dev/null 2>"$tmpdir/token.err"
+)"
+token_rc=$?
+set -e
+[[ "$token_rc" -eq 0 ]] && echo "OK token-file clone exits 0" || {
+  echo "FAIL token-file clone exits 0 (rc=${token_rc} err=$(cat "$tmpdir/token.err") out=${token_out})"
+  fail=1
+}
+cred_body="$(cat "$cred_log")"
+assert_contains "token file wins over GH_TOKEN" "$cred_body" "password=from-file-token"
+assert_not_contains "GH_TOKEN did not supply the password" "$cred_body" "password=from-env-token"
+assert_contains "token clone uses git" "$cred_body" "git-clone"
+assert_not_contains "token clone does not use gh" "$cred_body" "gh repo clone"
 
 if [[ "$fail" -eq 0 ]]; then
   echo "All cloudshell-ready tests passed."

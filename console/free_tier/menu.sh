@@ -3,20 +3,31 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=console/free_tier/menu_options.sh
-source "$ROOT/menu_options.sh"
 
 usage() {
-  cat <<'EOF'
+  cat <<EOF
 Usage:
-  menu.sh
+  menu.sh [--options PATH] [--list]
+  menu.sh --help
 
-Checkbox list of the free_tier scripts. Space selects scripts.
-Run runs the checked scripts. Run All runs every script.
+Checkbox list of the free_tier scripts when a terminal and dialog are available.
+Space selects scripts. Run runs the checked scripts. Run All runs every script.
 Options edits the highlighted script in one inputmenu.
-Requires dialog and a terminal.
+Cancel or Esc goes back. dialog is the TTY fallback.
 
-Cancel or Esc goes back. --help does not open dialog.
+--list prints runnable script paths, one per line, and does not open dialog.
+Agents run those scripts directly.
+
+Options:
+  --options PATH   Option catalog (default: ${ROOT}/menu_options.sh)
+  --list           Print script paths and do not open dialog
+  --help, -h       Show this help
+
+Examples:
+  menu.sh
+  menu.sh --list
+  menu.sh --options ${ROOT}/menu_options.sh --list
+  ${ROOT}/storage.sh my-bucket --location=us-central1
 EOF
 }
 
@@ -363,22 +374,81 @@ SCREEN_XPIX=0
 SCREEN_YPIX=0
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+  OPTIONS="$ROOT/menu_options.sh"
+  LIST_ONLY=0
+  SHOW_HELP=0
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --help|-h)
+        SHOW_HELP=1
+        shift
+        ;;
+      --list)
+        LIST_ONLY=1
+        shift
+        ;;
+      --options)
+        if [[ $# -lt 2 || -z "${2:-}" ]]; then
+          echo "error: --options requires a path" >&2
+          echo "  menu.sh --options menu_options.sh --list" >&2
+          exit 1
+        fi
+        OPTIONS="$2"
+        shift 2
+        ;;
+      --options=*)
+        OPTIONS="${1#*=}"
+        if [[ -z "$OPTIONS" ]]; then
+          echo "error: --options requires a path" >&2
+          echo "  menu.sh --options menu_options.sh --list" >&2
+          exit 1
+        fi
+        shift
+        ;;
+      *)
+        echo "error: unexpected argument: $1" >&2
+        echo "  menu.sh --list" >&2
+        echo "  ${ROOT}/storage.sh my-bucket --location=us-central1" >&2
+        exit 1
+        ;;
+    esac
+  done
+
+  if [[ "$SHOW_HELP" == 1 ]]; then
     usage
     exit 0
   fi
-  if [[ $# -gt 0 ]]; then
-    echo "error: unexpected argument: $1" >&2
-    usage >&2
+
+  if [[ ! -f "$OPTIONS" ]]; then
+    echo "error: options file not found: $OPTIONS" >&2
+    echo "  menu.sh --options ${ROOT}/menu_options.sh --list" >&2
     exit 1
+  fi
+  # shellcheck disable=SC1090
+  # shellcheck source=menu_options.sh
+  source "$OPTIONS"
+
+  if [[ "$LIST_ONLY" == 1 ]]; then
+    for script in "$ROOT"/*.sh; do
+      name="$(basename "$script")"
+      case "$name" in
+        menu.sh|menu_options.sh|test-free-tier.sh) continue ;;
+      esac
+      printf '%s\n' "$script"
+    done
+    exit 0
   fi
 
   if ! command -v dialog >/dev/null 2>&1; then
     echo "error: dialog is required" >&2
+    echo "  ${ROOT}/menu.sh --list" >&2
+    echo "  ${ROOT}/storage.sh my-bucket --location=us-central1" >&2
     exit 1
   fi
   if ! { : >/dev/tty; } 2>/dev/null; then
     echo "error: menu.sh needs a terminal" >&2
+    echo "  ${ROOT}/menu.sh --list" >&2
+    echo "  ${ROOT}/storage.sh my-bucket --location=us-central1" >&2
     exit 1
   fi
 

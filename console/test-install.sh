@@ -65,6 +65,40 @@ else
   echo "OK apt-get not called"
 fi
 
+help_out="$(bash "$INSTALL" --help)"
+assert_contains "help Usage" "$help_out" "Usage:"
+assert_contains "help Examples" "$help_out" "Examples:"
+assert_contains "help dry-run" "$help_out" "--dry-run"
+
+dry_bin="$tmpdir/drybin"
+mkdir -p "$dry_bin"
+dry_log="$tmpdir/dry-apt.log"
+cat > "$dry_bin/apt-get" << 'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${APT_LOG:?}"
+exit 99
+STUB
+chmod 755 "$dry_bin/apt-get"
+bash_dir="$(mktemp -d)"
+ln -s "$(command -v bash)" "$bash_dir/bash"
+set +e
+dry_out="$(PATH="${dry_bin}:${bash_dir}" APT_LOG="$dry_log" "$INSTALL" --dry-run 2>&1)"
+dry_rc=$?
+set -e
+if [[ "$dry_rc" -eq 0 ]]; then
+  echo "OK dry-run exits 0"
+else
+  echo "FAIL dry-run exits 0 (rc=${dry_rc} out=${dry_out})"
+  fail=1
+fi
+assert_contains "dry-run prints apt-get" "$dry_out" "apt-get update"
+if [[ -s "$dry_log" ]]; then
+  echo "FAIL dry-run called apt-get: $(cat "$dry_log")"
+  fail=1
+else
+  echo "OK dry-run did not call apt-get"
+fi
+
 if [[ "$fail" -eq 0 ]]; then
   echo "All install tests passed."
 else

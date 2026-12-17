@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ext.google.44dev/schema/script/cloudshell-start.schema.json",
   "title": "cloudshell-start.sh",
-  "description": "gce/cloudshell-start.sh clones this repo when Open in Cloud Shell cannot. No flags. Inputs are environment variables.",
+  "description": "gce/cloudshell-start.sh clones this repo when Open in Cloud Shell cannot. Flags win over REPO_SLUG, REPO_HTTPS, DEST, and LAUNCH_TUTORIAL. --token-file wins over GH_TOKEN. --ready selects cloudshell-ready.sh.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -23,25 +23,35 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "ready": {
+          "description": "Flag --ready. cloudshell-ready.sh to run after clone. Default is $DEST/gce/cloudshell-ready.sh.",
+          "type": "string",
+          "minLength": 1
+        },
+        "tokenFile": {
+          "description": "Flag --token-file. GitHub token file. Wins over GH_TOKEN. A TTY may prompt when both are absent. A non-TTY without either exits.",
+          "type": "string",
+          "minLength": 1
+        },
         "repoSlug": {
-          "description": "Environment REPO_SLUG. Default 44devcom/9ai-ext-google.",
+          "description": "Flag --repo-slug wins over environment REPO_SLUG. Default 44devcom/9ai-ext-google.",
           "type": "string",
           "minLength": 1,
           "default": "44devcom/9ai-ext-google"
         },
         "repoHttps": {
-          "description": "Environment REPO_HTTPS. Default https://github.com/$REPO_SLUG.git.",
+          "description": "Flag --repo-https wins over environment REPO_HTTPS. Default https://github.com/$REPO_SLUG.git.",
           "type": "string",
           "minLength": 1,
           "default": "https://github.com/44devcom/9ai-ext-google.git"
         },
         "dest": {
-          "description": "Environment DEST. Clone directory. Default $HOME/9ai-ext-google.",
+          "description": "Flag --dest wins over environment DEST. Clone directory. Default $HOME/9ai-ext-google.",
           "type": "string",
           "minLength": 1
         },
         "launchTutorial": {
-          "description": "Environment LAUNCH_TUTORIAL. Default 1. Passed through to cloudshell-ready.sh.",
+          "description": "Flag --launch-tutorial wins over environment LAUNCH_TUTORIAL. Default 1. Passed through to cloudshell-ready.sh.",
           "type": "string",
           "minLength": 1,
           "default": "1"
@@ -58,6 +68,15 @@
         "repoHttps": "https://github.com/44devcom/9ai-ext-google.git",
         "dest": "/home/user/9ai-ext-google",
         "launchTutorial": "1"
+      }
+    },
+  
+    {
+      "kind": "gcp.script.cloudshellStart",
+      "path": "gce/cloudshell-start.sh",
+      "options": {
+        "ready": "/opt/alt/cloudshell-ready.sh",
+        "tokenFile": "/opt/alt/github.token"
       }
     }
   ]

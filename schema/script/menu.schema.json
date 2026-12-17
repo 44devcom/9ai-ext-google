@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ext.google.44dev/schema/script/menu.schema.json",
   "title": "menu.sh",
-  "description": "Dialog launcher console/free_tier/menu.sh. No flags. --help prints usage and does not open dialog. Questions for each script live on that script's schema.",
+  "description": "Dialog launcher console/free_tier/menu.sh. Optional --options selects the catalog. --list prints script paths and does not open dialog. --help prints usage and does not open dialog. Questions for each script live on that script's schema.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,12 +17,38 @@
     "path": {
       "description": "Repo-relative path. Renaming it is a breaking change.",
       "const": "console/free_tier/menu.sh"
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "options": {
+          "description": "Flag --options. Option catalog to source. Default is menu_options.sh next to menu.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/free_tier/menu_options.sh"
+        },
+        "list": {
+          "description": "Flag --list. Print runnable script paths, one per line, and do not open dialog.",
+          "type": "boolean"
+        }
+      }
     }
   },
   "examples": [
     {
       "kind": "gcp.script.menu",
       "path": "console/free_tier/menu.sh"
+    },
+  
+    {
+      "kind": "gcp.script.menu",
+      "path": "console/free_tier/menu.sh",
+      "options": {
+        "options": "/opt/alt/menu_options.sh",
+        "list": true
+      }
     }
   ]
 }

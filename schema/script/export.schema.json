@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ext.google.44dev/schema/script/export.schema.json",
   "title": "export.sh",
-  "description": "console/scripts/export.sh prints a shell export for GCP_CREDENTIALS_JSON. It does not write a file. No flags. Omit arguments to read JSON from stdin.",
+  "description": "console/scripts/export.sh prints a shell export for GCP_CREDENTIALS_JSON. It does not write a file. Optional --file names the key path. The positional path still works. Omit arguments to read JSON from stdin.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,6 +27,18 @@
         "minLength": 1
       },
       "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "Flag --file. Service account key path. The positional path is the same input.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   },
   "examples": [
@@ -36,6 +48,14 @@
       "arguments": [
         "gcp.key.json"
       ]
+    },
+  
+    {
+      "kind": "gcp.script.export",
+      "path": "console/scripts/export.sh",
+      "options": {
+        "file": "/opt/alt/sa.json"
+      }
     }
   ]
 }

@@ -1,9 +1,9 @@
 ---
 name: cli-for-agents
 description: >-
-  Use when building a CLI, adding commands, writing --help, or when the user
-  mentions agents, terminals, or automation-friendly CLIs.
-disable-model-invocation: true
+  Use when building or editing a CLI, a shell script, --help text, or script
+  flags, adding commands, or when the user mentions agents, terminals, or
+  automation-friendly CLIs.
 ---
 
 # CLI for agents

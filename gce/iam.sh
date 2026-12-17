@@ -34,6 +34,13 @@ Options:
   --key-out PATH        Where to write a new key JSON (ensure-owner-sa). Default: ./nineai-remote-owner.key.json
   --no-key              Do not create or write a key file
   --project ID          GCP project (env, gcloud config, else first ACTIVE)
+  --dry-run             Print planned gcloud commands; do not call gcloud
+
+Examples:
+  ./iam.sh ensure-owner-sa --project my-project
+  ./iam.sh ensure-owner-sa --project my-project --no-key
+  ./iam.sh ensure-owner-sa --dry-run --project my-project
+  ./iam.sh show --project my-project
 
 Requires a logged-in principal that can create service accounts and set project
 IAM (typically your user Owner). When org policy allows keys, the JSON is for
@@ -101,7 +108,11 @@ EOF
   fi
 }
 
-die() { echo "error: $*" >&2; exit 1; }
+die() {
+  echo "error: $*" >&2
+  echo "  ./iam.sh ensure-owner-sa --project PROJECT_ID" >&2
+  exit 1
+}
 
 gac_project_id() {
   local f="${GOOGLE_APPLICATION_CREDENTIALS:-}"
@@ -148,12 +159,15 @@ sa_email() {
 }
 
 cmd_enable_apis() {
-  local project
+  local project emit_email="${1:-1}"
   project=$(resolve_project)
   echo "project=${project}" >&2
   echo "enabling APIs: ${APIS[*]}" >&2
   gcloud services enable "${APIS[@]}" --project="$project" --quiet
   echo "apis enabled" >&2
+  if [[ "$emit_email" == 1 ]]; then
+    printf 'sa_email=%s\n' "$(sa_email "$project" "${SA_ID:-$DEFAULT_SA_ID}")"
+  fi
 }
 
 ensure_sa() {
@@ -221,7 +235,7 @@ cmd_ensure_owner_sa() {
   key_out="${KEY_OUT:-$DEFAULT_KEY_OUT}"
   no_key="${NO_KEY:-0}"
 
-  cmd_enable_apis
+  cmd_enable_apis 0
   email=$(ensure_sa "$project" "$sa_id" "$display")
   grant_owner "$project" "$email"
   if [[ "$no_key" != 1 ]]; then
@@ -232,6 +246,7 @@ cmd_ensure_owner_sa() {
         principal=$(grant_impersonation_for_active_principal "$email" || true)
         print_impersonation_instructions "$project" "$email" "$principal"
         echo "remote_manage=impersonation" >&2
+        printf 'sa_email=%s\n' "$email"
         ;;
       created|existing)
         echo "remote_manage=key_file" >&2
@@ -243,6 +258,7 @@ cmd_ensure_owner_sa() {
     esac
   else
     echo "skipping key (--no-key)" >&2
+    printf 'sa_email=%s\n' "$email"
   fi
   echo "service_account=${email}" >&2
   echo "project=${project}" >&2
@@ -256,6 +272,7 @@ cmd_grant_owner() {
   gcloud iam service-accounts describe "$email" --project="$project" --quiet >/dev/null 2>&1 \
     || die "service account missing: ${email} (run ensure-owner-sa)"
   grant_owner "$project" "$email"
+  printf 'sa_email=%s\n' "$email"
 }
 
 cmd_show() {
@@ -265,6 +282,7 @@ cmd_show() {
   email=$(sa_email "$project" "$sa_id")
   echo "project=${project}"
   echo "service_account=${email}"
+  echo "sa_email=${email}"
   if gcloud iam service-accounts describe "$email" --project="$project" --quiet >/dev/null 2>&1; then
     gcloud iam service-accounts describe "$email" --project="$project" \
       --format='yaml(email,displayName,disabled,oauth2ClientId)'
@@ -285,6 +303,7 @@ DISPLAY_NAME=""
 KEY_OUT=""
 NO_KEY=0
 PROJECT=""
+DRY_RUN=0
 
 [[ "${1:-}" != "-h" && "${1:-}" != "--help" ]] || { usage; exit 0; }
 [[ -n "${1:-}" ]] || { usage >&2; exit 1; }
@@ -309,12 +328,38 @@ while [[ $# -gt 0 ]]; do
     --key-out) KEY_OUT="${2:-}"; [[ -n "$KEY_OUT" ]] || die "--key-out requires a value"; shift 2 ;;
     --key-out=*) KEY_OUT="${1#*=}"; shift ;;
     --no-key) NO_KEY=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
     --project) PROJECT="${2:-}"; [[ -n "$PROJECT" ]] || die "--project requires a value"; shift 2 ;;
     --project=*) PROJECT="${1#*=}"; shift ;;
     -*) die "unknown option: $1" ;;
     *) die "unexpected argument: $1" ;;
   esac
 done
+
+if [[ "$DRY_RUN" == 1 ]]; then
+  project="${PROJECT:-PROJECT}"
+  sa_id="${SA_ID:-$DEFAULT_SA_ID}"
+  email="$(sa_email "$project" "$sa_id")"
+  case "$CMD" in
+    enable-apis|ensure-owner-sa)
+      echo "gcloud services enable ${APIS[*]} --project=${project}"
+      ;;
+  esac
+  case "$CMD" in
+    ensure-owner-sa|grant-owner)
+      echo "gcloud iam service-accounts create ${sa_id} --project=${project} --display-name=${DISPLAY_NAME:-$DEFAULT_DISPLAY}"
+      echo "gcloud projects add-iam-policy-binding ${project} --member=serviceAccount:${email} --role=roles/owner"
+      ;;
+    show)
+      echo "gcloud iam service-accounts describe ${email} --project=${project}"
+      ;;
+  esac
+  if [[ "$CMD" == ensure-owner-sa && "$NO_KEY" != 1 ]]; then
+    echo "gcloud iam service-accounts keys create ${KEY_OUT:-$DEFAULT_KEY_OUT} --iam-account=${email} --project=${project}"
+  fi
+  printf 'sa_email=%s\n' "$email"
+  exit 0
+fi
 
 require_gcloud
 

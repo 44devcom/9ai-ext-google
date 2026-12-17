@@ -35,6 +35,39 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "lib": {
+          "description": "Flag --lib. In-unit helper to source. Default is console/scripts/img/_common.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/img/_common.sh"
+        },
+        "composeFile": {
+          "description": "Flag --compose-file. Compose file passed to docker compose. Default is console/docker-compose.yml.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/docker-compose.yml"
+        },
+        "credentialsFile": {
+          "description": "Flag --credentials-file. Service account JSON read after GCP_CREDENTIALS_JSON and before console/.env. Default is the repo gcp.json.",
+          "type": "string",
+          "minLength": 1
+        },
+        "exportScript": {
+          "description": "Flag --export-script. Script that prints the GCP_CREDENTIALS_JSON export. Default is console/scripts/export.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/export.sh"
+        },
+        "dryRun": {
+          "description": "Flag --dry-run. Print planned commands and do not call docker or gcloud.",
+          "type": "boolean"
+        },
+        "configureScript": {
+          "description": "Flag --configure-script. configure-docker.sh run when --configure is set. Default is configure-docker.sh next to this script.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/img/configure-docker.sh"
+        },
         "configure": {
           "description": "Flag --configure. Run configure-docker.sh for the image host before pull.",
           "type": "boolean"
@@ -51,6 +84,15 @@
       ],
       "options": {
         "configure": true
+      }
+    },
+  
+    {
+      "kind": "gcp.script.pull",
+      "path": "console/scripts/img/pull.sh",
+      "arguments": ["europe-west1-docker.pkg.dev/example-project/repo/app:tag"],
+      "options": {
+        "configureScript": "/opt/alt/configure-docker.sh"
       }
     }
   ]

@@ -17,7 +17,7 @@ assert_contains() {
 
 assert_rc_contains() {
   local msg="$1" rc="$2" hay="$3" needle="$4"
-  if [[ "$rc" -ne 0 && "$hay" == *"$needle"* && "$hay" != *"GCP_CREDENTIALS"* ]]; then
+  if [[ "$rc" -ne 0 && "$hay" == *"$needle"* && "$hay" != *"GCP_CREDENTIALS_JSON is unset"* ]]; then
     echo "OK ${msg}"
   else
     echo "FAIL ${msg} (rc=${rc})"
@@ -209,5 +209,46 @@ if [[ "$flags" == *--no-cpu-throttling* || "$flags" == *--gen2* || "$flags" == *
 else
   echo "OK refused flags absent"
 fi
+
+lib_stub="$tmp/lib-stub.sh"
+cat > "$lib_stub" << 'EOF'
+echo LIB_STUB_SOURCED
+consume_injected_flags() {
+  INJECTED_ARGS=()
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --dry-run) DRY_RUN=1; shift ;;
+      --compose-file|--credentials-file|--export-script) shift 2 ;;
+      --compose-file=*|--credentials-file=*|--export-script=*) shift ;;
+      *) INJECTED_ARGS+=("$1"); shift ;;
+    esac
+  done
+}
+common_flag_help() { :; }
+EOF
+lib_out="$(bash "$ROOT/storage.sh" --lib "$lib_stub" --help)"
+assert_contains "storage --lib sourced" "$lib_out" "LIB_STUB_SOURCED"
+assert_contains "storage --lib help" "$lib_out" "Usage:"
+
+opt_stub="$tmp/options-stub.sh"
+echo 'echo OPTIONS_STUB_SOURCED' > "$opt_stub"
+list_out="$(bash "$ROOT/menu.sh" --options "$opt_stub" --list)"
+assert_contains "menu --options sourced" "$list_out" "OPTIONS_STUB_SOURCED"
+assert_contains "menu --list storage" "$list_out" "storage.sh"
+if [[ "$list_out" == *"dialog"* ]]; then
+  echo "FAIL menu --list mentioned dialog"
+  fail=1
+else
+  echo "OK menu --list has no dialog"
+fi
+
+menu_help="$(bash "$ROOT/menu.sh" --help)"
+assert_contains "menu help examples" "$menu_help" "Examples:"
+assert_contains "menu help list" "$menu_help" "--list"
+assert_contains "menu help options default" "$menu_help" "menu_options.sh"
+
+init_help="$(bash "$ROOT/initialize.sh" --help)"
+assert_contains "init examples" "$init_help" "Examples:"
+assert_contains "init dry-run flag" "$init_help" "--dry-run"
 
 exit "$fail"

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ext.google.44dev/schema/script/cloudshell-ready.schema.json",
   "title": "cloudshell-ready.sh",
-  "description": "gce/cloudshell-ready.sh opens the tutorial and runs owner bootstrap. No flags. The only input is environment LAUNCH_TUTORIAL.",
+  "description": "gce/cloudshell-ready.sh opens the tutorial and runs owner bootstrap. --tutorial, --install, and --bootstrap select in-unit paths. --launch-tutorial wins over LAUNCH_TUTORIAL.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -23,8 +23,26 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "tutorial": {
+          "description": "Flag --tutorial. Tutorial file opened in Cloud Shell. Default is tutorial.md next to this script.",
+          "type": "string",
+          "minLength": 1,
+          "default": "tutorial.md"
+        },
+        "install": {
+          "description": "Flag --install. Host installer run when gcloud is missing. Default is ../console/scripts/install.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "../console/scripts/install.sh"
+        },
+        "bootstrap": {
+          "description": "Flag --bootstrap. Owner bootstrap script. When omitted, cloudshell-bootstrap.sh on PATH is used, else ./cloudshell-bootstrap.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "./cloudshell-bootstrap.sh"
+        },
         "launchTutorial": {
-          "description": "Environment LAUNCH_TUTORIAL. Default 1. Any other value skips opening the tutorial.",
+          "description": "Flag --launch-tutorial wins over environment LAUNCH_TUTORIAL. Default 1. Any other value skips opening the tutorial.",
           "type": "string",
           "minLength": 1,
           "default": "1"
@@ -38,6 +56,14 @@
       "path": "gce/cloudshell-ready.sh",
       "options": {
         "launchTutorial": "1"
+      }
+    },
+  
+    {
+      "kind": "gcp.script.cloudshellReady",
+      "path": "gce/cloudshell-ready.sh",
+      "options": {
+        "bootstrap": "/opt/alt/cloudshell-bootstrap.sh"
       }
     }
   ]

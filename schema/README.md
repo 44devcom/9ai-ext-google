@@ -83,8 +83,9 @@ plus at least one role. An SSH role requires `instance.imageProject`
 An invocation of an operator script. `path` is the repo-relative file.
 `command` is a subcommand or a `gce/lib.sh` function. `arguments` are
 positionals. `options` holds named flags and, where a script has no flags,
-the environment inputs it reads. `--flag` and `--no-flag` are one boolean.
-Repeatable flags are arrays.
+the environment inputs it reads. A script schema's `options` include every
+in-unit path the script accepts, and those flags are optional. `--flag` and
+`--no-flag` are one boolean. Repeatable flags are arrays.
 
 | Kind | File |
 |---|---|

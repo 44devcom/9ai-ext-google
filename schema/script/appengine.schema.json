@@ -31,6 +31,33 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "lib": {
+          "description": "Flag --lib. In-unit helper to source. Default is console/scripts/img/_common.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/img/_common.sh"
+        },
+        "composeFile": {
+          "description": "Flag --compose-file. Compose file passed to docker compose. Default is console/docker-compose.yml.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/docker-compose.yml"
+        },
+        "credentialsFile": {
+          "description": "Flag --credentials-file. Service account JSON read after GCP_CREDENTIALS_JSON and before console/.env. Default is the repo gcp.json.",
+          "type": "string",
+          "minLength": 1
+        },
+        "exportScript": {
+          "description": "Flag --export-script. Script that prints the GCP_CREDENTIALS_JSON export. Default is console/scripts/export.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/export.sh"
+        },
+        "dryRun": {
+          "description": "Flag --dry-run. Print planned commands and do not call docker or gcloud.",
+          "type": "boolean"
+        },
         "region": {
           "description": "Flag --region. Required when command is create. Not restricted to a region list.",
           "$ref": "../common/defs.schema.json#/$defs/region"
@@ -51,6 +78,16 @@
       "command": "create",
       "options": {
         "region": "us-central1"
+      }
+    },
+  
+    {
+      "kind": "gcp.script.appEngine",
+      "path": "console/free_tier/appengine.sh",
+      "command": "create",
+      "options": {
+        "region": "us-central1",
+        "lib": "/opt/alt/_common.sh"
       }
     }
   ],

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CREDS_FILE="/secrets/gcp-key.json"
+CREDS_FILE="${GCP_KEY_FILE:-/secrets/gcp-key.json}"
 
 read_pasted_json() {
   local line input=""
@@ -15,6 +15,15 @@ read_pasted_json() {
   done
   printf '%s' "$input"
 }
+
+if [[ -z "${GCP_CREDENTIALS_JSON:-}" && -n "${GCP_CREDENTIALS_FILE:-}" ]]; then
+  if [[ ! -r "${GCP_CREDENTIALS_FILE}" ]]; then
+    echo "error: GCP_CREDENTIALS_FILE is not readable: ${GCP_CREDENTIALS_FILE}" >&2
+    exit 1
+  fi
+  GCP_CREDENTIALS_JSON="$(cat "${GCP_CREDENTIALS_FILE}")"
+  export GCP_CREDENTIALS_JSON
+fi
 
 if [[ -z "${GCP_CREDENTIALS_JSON:-}" ]]; then
   if [[ -t 0 ]]; then

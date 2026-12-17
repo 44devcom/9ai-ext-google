@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ext.google.44dev/schema/script/tag.schema.json",
   "title": "tag.sh",
-  "description": "console/scripts/img/tag.sh runs docker tag SOURCE DEST on the host daemon. No flags.",
+  "description": "console/scripts/img/tag.sh runs docker tag SOURCE DEST on the host daemon. Optional path flags select the helper, compose file, credentials file, and export script. --dry-run does not call docker or gcloud.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,6 +29,40 @@
       },
       "minItems": 2,
       "maxItems": 2
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lib": {
+          "description": "Flag --lib. In-unit helper to source. Default is console/scripts/img/_common.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/img/_common.sh"
+        },
+        "composeFile": {
+          "description": "Flag --compose-file. Compose file passed to docker compose. Default is console/docker-compose.yml.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/docker-compose.yml"
+        },
+        "credentialsFile": {
+          "description": "Flag --credentials-file. Service account JSON read after GCP_CREDENTIALS_JSON and before console/.env. Default is the repo gcp.json.",
+          "type": "string",
+          "minLength": 1
+        },
+        "exportScript": {
+          "description": "Flag --export-script. Script that prints the GCP_CREDENTIALS_JSON export. Default is console/scripts/export.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/export.sh"
+        },
+        "dryRun": {
+          "description": "Flag --dry-run. Print planned commands and do not call docker or gcloud.",
+          "type": "boolean"
+        }
+      }
     }
   },
   "examples": [
@@ -39,6 +73,15 @@
         "my-app:local",
         "europe-west1-docker.pkg.dev/example-project/repo/my-app:latest"
       ]
+    },
+  
+    {
+      "kind": "gcp.script.tag",
+      "path": "console/scripts/img/tag.sh",
+      "arguments": ["my-app:local", "europe-west1-docker.pkg.dev/example-project/repo/my-app:latest"],
+      "options": {
+        "lib": "/opt/alt/_common.sh"
+      }
     }
   ]
 }
