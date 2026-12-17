@@ -27,6 +27,13 @@ script only forwards is not.
 
 Advisory: script interface stays in the schema catalog; enforce via review.
 
+## GCP-005 — MUST treat leaf schemas as the model
+
+Leaf schemas are the model. The catalog union and OpenAPI are derived by
+`schema/test-schema.sh`.
+
+Advisory: derived catalog and OpenAPI; enforce via schema/test-schema.sh.
+
 ## DOC-001 — MUST NOT cross-link or cross-write outside this unit in corpus files
 
 Corpus files stay inside this unit.

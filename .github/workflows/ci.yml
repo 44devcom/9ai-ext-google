@@ -18,3 +18,14 @@ jobs:
           test -f console/Dockerfile
           echo "9ai-ext-google is console-only (file-presence gate)."
           find console -type f | sort
+
+      - name: Schema check
+        run: |
+          set -euo pipefail
+          if ! command -v jq >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y jq
+          fi
+          python3 -m pip install 'jsonschema>=4.18' \
+            || python3 -m pip install --break-system-packages 'jsonschema>=4.18'
+          bash schema/test-schema.sh

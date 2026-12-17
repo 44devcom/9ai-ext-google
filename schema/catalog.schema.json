@@ -503,37 +503,7 @@
   ],
   "oneOf": [
     {
-      "$ref": "resource/network.schema.json"
-    },
-    {
       "$ref": "resource/address.schema.json"
-    },
-    {
-      "$ref": "resource/firewall.schema.json"
-    },
-    {
-      "$ref": "resource/disk.schema.json"
-    },
-    {
-      "$ref": "resource/instance.schema.json"
-    },
-    {
-      "$ref": "resource/service-account.schema.json"
-    },
-    {
-      "$ref": "resource/service-account-key.schema.json"
-    },
-    {
-      "$ref": "resource/iam-binding.schema.json"
-    },
-    {
-      "$ref": "resource/enabled-api.schema.json"
-    },
-    {
-      "$ref": "resource/storage-bucket.schema.json"
-    },
-    {
-      "$ref": "resource/cloud-run-service.schema.json"
     },
     {
       "$ref": "resource/app-engine-service.schema.json"
@@ -542,7 +512,31 @@
       "$ref": "resource/app-engine.schema.json"
     },
     {
+      "$ref": "resource/cloud-build.schema.json"
+    },
+    {
       "$ref": "resource/cloud-function.schema.json"
+    },
+    {
+      "$ref": "resource/cloud-run-service.schema.json"
+    },
+    {
+      "$ref": "resource/disk.schema.json"
+    },
+    {
+      "$ref": "resource/enabled-api.schema.json"
+    },
+    {
+      "$ref": "resource/firewall.schema.json"
+    },
+    {
+      "$ref": "resource/iam-binding.schema.json"
+    },
+    {
+      "$ref": "resource/instance.schema.json"
+    },
+    {
+      "$ref": "resource/network.schema.json"
     },
     {
       "$ref": "resource/pubsub-subscription.schema.json"
@@ -557,40 +551,25 @@
       "$ref": "resource/secret.schema.json"
     },
     {
-      "$ref": "resource/cloud-build.schema.json"
+      "$ref": "resource/service-account-key.schema.json"
     },
     {
-      "$ref": "workspace/project.schema.json"
+      "$ref": "resource/service-account.schema.json"
     },
     {
-      "$ref": "workspace/project-bootstrap.schema.json"
-    },
-    {
-      "$ref": "workspace/console.schema.json"
-    },
-    {
-      "$ref": "workspace/registry-host.schema.json"
-    },
-    {
-      "$ref": "workspace/artifact-image.schema.json"
-    },
-    {
-      "$ref": "workspace/ssh-vps.schema.json"
-    },
-    {
-      "$ref": "role/ssh.schema.json"
-    },
-    {
-      "$ref": "role/sql.schema.json"
-    },
-    {
-      "$ref": "role/rdp.schema.json"
+      "$ref": "resource/storage-bucket.schema.json"
     },
     {
       "$ref": "role/git.schema.json"
     },
     {
-      "$ref": "workload.schema.json"
+      "$ref": "role/rdp.schema.json"
+    },
+    {
+      "$ref": "role/sql.schema.json"
+    },
+    {
+      "$ref": "role/ssh.schema.json"
     },
     {
       "$ref": "script/appengine.schema.json"
@@ -660,6 +639,27 @@
     },
     {
       "$ref": "script/tag.schema.json"
+    },
+    {
+      "$ref": "workload.schema.json"
+    },
+    {
+      "$ref": "workspace/artifact-image.schema.json"
+    },
+    {
+      "$ref": "workspace/console.schema.json"
+    },
+    {
+      "$ref": "workspace/project-bootstrap.schema.json"
+    },
+    {
+      "$ref": "workspace/project.schema.json"
+    },
+    {
+      "$ref": "workspace/registry-host.schema.json"
+    },
+    {
+      "$ref": "workspace/ssh-vps.schema.json"
     }
   ]
 }

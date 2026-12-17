@@ -11,16 +11,18 @@ relative `$ref`s. Each object schema sets `additionalProperties` to false,
 gives every property a description, and includes one example. Kind strings and
 required properties are stable.
 
-`schema/catalog.schema.json` accepts any one of those kinds. Its `kind` field
-is the enum of all kind strings.
+`schema/catalog.schema.json` is the derived union of the leaf kinds: the
+`kind` enum, the `oneOf` `$ref`s, and the top-level property index.
+`schema/openapi.yaml` is derived the same way. Check with
+`bash schema/test-schema.sh`. After a new kind or top-level property, run
+`bash schema/test-schema.sh --write`.
 
 Cloud Shell is not its own kind. `gce/cloudshell-bootstrap.sh` is a project
 plus the owner service account and its key mode.
 
 Secret values and private keys are not stored here. The service-account
-key example is only its kind. Console examples point at a credentials file.
-
-Check the files with `bash schema/test-schema.sh`.
+key example uses the placeholder `not-stored`, not key bytes. Console examples
+point at a credentials file.
 
 ## Resources
 
