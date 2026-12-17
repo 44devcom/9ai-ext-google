@@ -242,6 +242,11 @@ else
   echo "OK menu --list has no dialog"
 fi
 
+menu_help="$(bash "$ROOT/menu.sh" --help)"
+assert_contains "menu help examples" "$menu_help" "Examples:"
+assert_contains "menu help list" "$menu_help" "--list"
+assert_contains "menu help options default" "$menu_help" "menu_options.sh"
+
 init_help="$(bash "$ROOT/initialize.sh" --help)"
 assert_contains "init examples" "$init_help" "Examples:"
 assert_contains "init dry-run flag" "$init_help" "--dry-run"

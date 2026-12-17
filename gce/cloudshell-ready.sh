@@ -51,6 +51,11 @@ while [[ $# -gt 0 ]]; do
       ;;
     --tutorial=*)
       TUTORIAL="${1#*=}"
+      if [[ -z "$TUTORIAL" ]]; then
+        echo "error: --tutorial requires a path" >&2
+        echo "  ./cloudshell-ready.sh --tutorial tutorial.md" >&2
+        exit 1
+      fi
       shift
       ;;
     --install)
@@ -64,6 +69,11 @@ while [[ $# -gt 0 ]]; do
       ;;
     --install=*)
       INSTALL="${1#*=}"
+      if [[ -z "$INSTALL" ]]; then
+        echo "error: --install requires a path" >&2
+        echo "  ./cloudshell-ready.sh --install ../console/scripts/install.sh" >&2
+        exit 1
+      fi
       shift
       ;;
     --bootstrap)
@@ -77,6 +87,11 @@ while [[ $# -gt 0 ]]; do
       ;;
     --bootstrap=*)
       BOOTSTRAP="${1#*=}"
+      if [[ -z "$BOOTSTRAP" ]]; then
+        echo "error: --bootstrap requires a path" >&2
+        echo "  ./cloudshell-ready.sh --bootstrap ./cloudshell-bootstrap.sh" >&2
+        exit 1
+      fi
       shift
       ;;
     --launch-tutorial)
@@ -101,6 +116,19 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+caller_pwd="$(pwd)"
+to_abs() {
+  local p="$1"
+  if [[ "$p" == /* ]]; then
+    printf '%s\n' "$p"
+  else
+    printf '%s\n' "${caller_pwd%/}/$p"
+  fi
+}
+[[ -z "$TUTORIAL" ]] || TUTORIAL="$(to_abs "$TUTORIAL")"
+[[ -z "$INSTALL" ]] || INSTALL="$(to_abs "$INSTALL")"
+[[ -z "$BOOTSTRAP" ]] || BOOTSTRAP="$(to_abs "$BOOTSTRAP")"
+
 cd "$(dirname "${BASH_SOURCE[0]}")"
 chmod 755 ./*.sh
 
@@ -117,7 +145,8 @@ if [[ -z "$BOOTSTRAP" ]]; then
 fi
 
 if [[ ! -f "$TUTORIAL" ]]; then
-  echo "error: tutorial.md is missing next to cloudshell-ready.sh" >&2
+  echo "error: tutorial not found: ${TUTORIAL}" >&2
+  echo "  ./cloudshell-ready.sh --tutorial tutorial.md" >&2
   exit 1
 fi
 
@@ -144,6 +173,11 @@ if [[ "${LAUNCH_TUTORIAL}" == 1 ]]; then
 fi
 
 if ! command -v gcloud >/dev/null 2>&1; then
+  if [[ ! -f "$INSTALL" ]]; then
+    echo "error: install script not found: ${INSTALL}" >&2
+    echo "  ./cloudshell-ready.sh --install ../console/scripts/install.sh" >&2
+    exit 1
+  fi
   "$INSTALL"
 fi
 
@@ -151,6 +185,12 @@ account="$(gcloud auth list --filter='status:ACTIVE' --format='value(account)' 2
 if [[ -z "${account}" ]]; then
   echo "no active gcloud account" >&2
   echo "gcloud auth login && ./cloudshell-ready.sh"
+  exit 1
+fi
+
+if [[ ! -f "$BOOTSTRAP" ]]; then
+  echo "error: bootstrap script not found: ${BOOTSTRAP}" >&2
+  echo "  ./cloudshell-ready.sh --bootstrap ./cloudshell-bootstrap.sh" >&2
   exit 1
 fi
 

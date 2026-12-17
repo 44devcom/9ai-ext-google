@@ -159,13 +159,15 @@ sa_email() {
 }
 
 cmd_enable_apis() {
-  local project
+  local project emit_email="${1:-1}"
   project=$(resolve_project)
   echo "project=${project}" >&2
   echo "enabling APIs: ${APIS[*]}" >&2
   gcloud services enable "${APIS[@]}" --project="$project" --quiet
   echo "apis enabled" >&2
-  printf 'sa_email=%s\n' "$(sa_email "$project" "${SA_ID:-$DEFAULT_SA_ID}")"
+  if [[ "$emit_email" == 1 ]]; then
+    printf 'sa_email=%s\n' "$(sa_email "$project" "${SA_ID:-$DEFAULT_SA_ID}")"
+  fi
 }
 
 ensure_sa() {
@@ -233,7 +235,7 @@ cmd_ensure_owner_sa() {
   key_out="${KEY_OUT:-$DEFAULT_KEY_OUT}"
   no_key="${NO_KEY:-0}"
 
-  cmd_enable_apis
+  cmd_enable_apis 0
   email=$(ensure_sa "$project" "$sa_id" "$display")
   grant_owner "$project" "$email"
   if [[ "$no_key" != 1 ]]; then

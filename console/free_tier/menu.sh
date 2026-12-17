@@ -414,6 +414,11 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     esac
   done
 
+  if [[ "$SHOW_HELP" == 1 ]]; then
+    usage
+    exit 0
+  fi
+
   if [[ ! -f "$OPTIONS" ]]; then
     echo "error: options file not found: $OPTIONS" >&2
     echo "  menu.sh --options ${ROOT}/menu_options.sh --list" >&2
@@ -423,10 +428,6 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   # shellcheck source=menu_options.sh
   source "$OPTIONS"
 
-  if [[ "$SHOW_HELP" == 1 ]]; then
-    usage
-    exit 0
-  fi
   if [[ "$LIST_ONLY" == 1 ]]; then
     for script in "$ROOT"/*.sh; do
       name="$(basename "$script")"

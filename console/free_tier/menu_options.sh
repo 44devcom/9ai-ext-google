@@ -2,7 +2,7 @@
 # Option catalog for menu.sh. Sourced, not run.
 set -euo pipefail
 
-usage() {
+catalog_usage() {
   cat <<'EOF'
 Usage:
   menu_options.sh
@@ -551,7 +551,7 @@ q_init() {
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  usage
+  catalog_usage
   exit 0
 fi
 

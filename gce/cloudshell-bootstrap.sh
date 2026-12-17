@@ -58,8 +58,18 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+caller_pwd="$(pwd)"
+if [[ -n "$IAM" && "$IAM" != /* ]]; then
+  IAM="${caller_pwd%/}/${IAM}"
+fi
+
 cd "$(dirname "${BASH_SOURCE[0]}")"
 [[ -n "$IAM" ]] || IAM="./iam.sh"
+if [[ ! -f "$IAM" ]]; then
+  echo "error: iam script not found: ${IAM}" >&2
+  echo "  ./cloudshell-bootstrap.sh --iam ./iam.sh" >&2
+  exit 1
+fi
 chmod 755 lib.sh iam.sh cloudshell-bootstrap.sh
 
 LOCK="${XDG_RUNTIME_DIR:-/tmp}/nineai-cloudshell-bootstrap.lock"

@@ -142,6 +142,40 @@ stdout_only="$(
   cd "$ROOT" && ./iam.sh ensure-owner-sa --project stub-project --key-out "$key_out" 2>/dev/null || true
 )"
 assert_contains "stdout names sa_email" "$stdout_only" "sa_email="
+sa_count="$(grep -c '^sa_email=' <<<"$stdout_only" || true)"
+if [[ "$sa_count" == 1 ]]; then
+  echo "OK one sa_email line when keys are blocked"
+else
+  echo "FAIL one sa_email line when keys are blocked (got ${sa_count})"
+  fail=1
+fi
+
+key_bin="$tmpdir/keybin"
+mkdir -p "$key_bin"
+key_written="$tmpdir/written.key.json"
+cat > "$key_bin/gcloud" << 'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "${1:-}" == iam && "${3:-}" == keys && "${4:-}" == create ]]; then
+  printf '%s\n' '{"type":"service_account","client_email":"a@b.c","private_key":"x"}' > "$5"
+  exit 0
+fi
+exit 0
+STUB
+chmod 755 "$key_bin/gcloud"
+key_stdout="$(
+  PATH="$key_bin:/usr/bin:/bin" PROJECT=stub-project GOOGLE_APPLICATION_CREDENTIALS= \
+    "$ROOT/iam.sh" ensure-owner-sa --project stub-project --key-out "$key_written" 2>/dev/null || true
+)"
+key_body="$(cat "$key_written")"
+if [[ "$key_stdout" == "$key_body" ]]; then
+  echo "OK key JSON is the stdout body"
+else
+  echo "FAIL key JSON is the stdout body"
+  printf 'stdout=%s\n' "$key_stdout" >&2
+  fail=1
+fi
+assert_not_contains "key stdout has no sa_email" "$key_stdout" "sa_email="
 
 help_out="$(bash "$ROOT/iam.sh" --help)"
 assert_contains "help Examples" "$help_out" "Examples:"

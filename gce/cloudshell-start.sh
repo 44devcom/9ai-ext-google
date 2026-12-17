@@ -160,6 +160,10 @@ else
   READY="${DEST}/gce/cloudshell-ready.sh"
 fi
 
+# Git's own prompt would hide the token file / TTY read / non-TTY error.
+export GIT_TERMINAL_PROMPT=0
+AUTH_VIA=""
+
 github_reachable() {
   git ls-remote --heads "$REPO_HTTPS" HEAD >/dev/null 2>&1
 }
@@ -209,6 +213,7 @@ ensure_github_auth() {
   apply_github_token "$token"
   unset token
   github_reachable || die "still cannot access ${REPO_HTTPS}"
+  AUTH_VIA=token
   echo "github: authenticated via token"
 }
 
@@ -228,7 +233,8 @@ ensure_clone() {
   fi
 
   echo "cloning ${REPO_HTTPS} -> ${DEST}"
-  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  # A token stored for git must not be ignored in favor of a different gh login.
+  if [[ "$AUTH_VIA" != token ]] && command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     gh repo clone "$REPO_SLUG" "$DEST"
   else
     git clone --depth 1 "$REPO_HTTPS" "$DEST"
