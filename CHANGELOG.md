@@ -10,8 +10,10 @@ Do not recap other units here.
 
 ### Changed
 
-- Open in Cloud Shell uses `cloudshell_tutorial=gce/tutorial.md` (path from the
-  clone root). The console README no longer links to private 44gcp.
+- Open in Cloud Shell uses `cloudshell_tutorial=tutorial.md` (workspace-relative,
+  same rule as the print file). `cloudshell_open` joins that path onto
+  workspace `gce`; `gce/tutorial.md` looked for `gce/gce/tutorial.md`.
+  The console README no longer links to private 44gcp.
 - `gce/iam.sh ensure-owner-sa` succeeds when org policy blocks service account
   keys: grants `roles/iam.serviceAccountTokenCreator` to the active principal
   and prints `gcloud` impersonation instructions instead of failing bootstrap.
@@ -32,8 +34,12 @@ Do not recap other units here.
 - `console/run.sh` one-shot GCP CLI in `hahu-gcp-console:local`. Host gcloud
   is not required. Tests: `console/test-run.sh`.
 
+- `gce/cloudshell-ready.sh` on Editor `folderOpen`: chmod, open `tutorial.md`,
+  then owner bootstrap. If that panel is empty, the only command in `gce/` is
+  `./cloudshell-ready.sh`. Tests: `gce/test-cloudshell-ready.sh`.
 - Open in Cloud Shell opens workspace `gce`, which auto-runs
-  `gce/cloudshell-bootstrap.sh` via `.vscode/tasks.json` `folderOpen`.
+  `gce/cloudshell-ready.sh` via `.vscode/tasks.json` `folderOpen`
+  (that script runs `gce/cloudshell-bootstrap.sh`).
 - Open in Cloud Shell button (workspace `gce`) on root README and
   `gce/README.md`.
 - `gce/iam.sh` to enable APIs, create/reuse `nineai-remote-owner` service

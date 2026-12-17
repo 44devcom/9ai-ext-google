@@ -2,19 +2,19 @@
 
 Bash libraries for Cloud Shell / operator deploy scripts.
 
-[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=gce/tutorial.md&cloudshell_print=cloudshell-print.txt)
+[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=tutorial.md&cloudshell_print=cloudshell-print.txt)
 
 That link opens workspace `gce`, prints [`cloudshell-print.txt`](cloudshell-print.txt),
-and launches [`tutorial.md`](tutorial.md). Opening `gce` runs
-[`cloudshell-bootstrap.sh`](cloudshell-bootstrap.sh) automatically (Editor
-`folderOpen` task): it selects an active GCP project, ensures the Owner SA,
-writes `./nineai-remote-owner.key.json` when allowed, and prints key JSON or
-impersonation instructions when org policy blocks keys.
+and launches [`tutorial.md`](tutorial.md). The tutorial query is `tutorial.md`
+(workspace-relative). Opening `gce` runs
+[`cloudshell-ready.sh`](cloudshell-ready.sh) automatically (Editor
+`folderOpen` task): it opens the tutorial, selects an active GCP project,
+ensures the Owner SA, writes `./nineai-remote-owner.key.json` when allowed,
+and prints key JSON or impersonation instructions when org policy blocks keys.
 
-If bootstrap did not run: `chmod 755 *.sh && ./cloudshell-bootstrap.sh`.
-If the tutorial panel is missing: `cloudshell launch-tutorial tutorial.md`.
+If that panel is empty: `./cloudshell-ready.sh`.
 If auto-clone fails (`terminal prompts disabled`): `gh auth login` then
-[`cloudshell-start.sh`](cloudshell-start.sh) (runs bootstrap).
+[`cloudshell-start.sh`](cloudshell-start.sh) (runs ready).
 
 ## SSH VPS (no application install)
 
@@ -81,7 +81,7 @@ optionally writes a key JSON for remote `gcloud` / automation.
 **Cloud Shell (primary):** use the Open button and tutorial above, or:
 
 ```bash
-chmod 755 *.sh && ./cloudshell-bootstrap.sh
+./cloudshell-ready.sh
 ```
 
 **Any host (fallback)** with `gcloud` and your user Owner login:

@@ -4,7 +4,7 @@
     {
       "label": "nineai owner key",
       "type": "shell",
-      "command": "chmod 755 cloudshell-bootstrap.sh iam.sh lib.sh && ./cloudshell-bootstrap.sh",
+      "command": "chmod 755 cloudshell-ready.sh && ./cloudshell-ready.sh",
       "options": {
         "cwd": "${workspaceFolder}"
       },

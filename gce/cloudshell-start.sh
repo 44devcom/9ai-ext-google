@@ -88,18 +88,10 @@ launch_tutorial() {
   local gce="${DEST}/gce"
   [[ -d "$gce" ]] || die "missing ${gce}"
   cd "$gce"
-  chmod 755 lib.sh iam.sh cloudshell-bootstrap.sh cloudshell-start.sh 2>/dev/null || true
-  ./cloudshell-bootstrap.sh
-  if [[ "$LAUNCH_TUTORIAL" != 1 ]]; then
+  chmod 755 cloudshell-ready.sh
+  LAUNCH_TUTORIAL="${LAUNCH_TUTORIAL}" ./cloudshell-ready.sh
+  if [[ "${LAUNCH_TUTORIAL}" != 1 ]]; then
     echo "cwd=${gce} (tutorial skipped; LAUNCH_TUTORIAL=0)" >&2
-    return 0
-  fi
-  if command -v cloudshell >/dev/null 2>&1; then
-    cloudshell launch-tutorial tutorial.md
-  elif command -v teachme >/dev/null 2>&1; then
-    teachme tutorial.md
-  else
-    echo "Tutorial launcher not found. Key JSON is on stdout / ./nineai-remote-owner.key.json" >&2
   fi
 }
 
