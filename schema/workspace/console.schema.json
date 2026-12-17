@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/workspace/console.schema.json",
+  "title": "GCP console",
+  "description": "Docker console from console/run.sh and console/docker-compose.yml. Docker is required. Host gcloud is not. Image name hahu-gcp-console:local and compose service name gcp are stable. Credentials are a key file path or the key document in GCP_CREDENTIALS_JSON. Examples use a path so key bytes stay out of the catalog.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "image",
+    "service"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for the vendor CLI console.",
+      "const": "gcp.workspace.console"
+    },
+    "image": {
+      "description": "Console image. Renaming it is a breaking change.",
+      "const": "hahu-gcp-console:local"
+    },
+    "service": {
+      "description": "Compose service name. Renaming it is a breaking change.",
+      "const": "gcp"
+    },
+    "credentialsFile": {
+      "description": "Path to a service account key file, as in GCP_CREDENTIALS_FILE. Mutually exclusive with credentialsJson.",
+      "type": "string",
+      "minLength": 1
+    },
+    "credentialsJson": {
+      "description": "Key document supplied as GCP_CREDENTIALS_JSON. Mutually exclusive with credentialsFile. Omit from stored examples.",
+      "$ref": "../resource/service-account-key.schema.json"
+    },
+    "project": {
+      "description": "Optional GCP_PROJECT override. When unset, the key project_id is used.",
+      "$ref": "../common/defs.schema.json#/$defs/projectId"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.workspace.console",
+      "image": "hahu-gcp-console:local",
+      "service": "gcp",
+      "credentialsFile": "gcp.key.json",
+      "project": "example-project"
+    }
+  ],
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "required": [
+            "credentialsFile"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "credentialsJson"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "credentialsJson"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "credentialsFile"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/cloudrun.schema.json",
+  "title": "cloudrun.sh",
+  "description": "console/free_tier/cloudrun.sh deploys a Cloud Run service with request-based billing. Exactly one of --image or --source. --region defaults to us-central1. --cpu-throttling is always set. --no-cpu-throttling is refused. Other gcloud run deploy flags are passed through and are not fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments",
+    "options"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the free_tier Cloud Run command.",
+      "const": "gcp.script.cloudRun"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/cloudrun.sh"
+    },
+    "arguments": {
+      "description": "Service name. Exactly one.",
+      "type": "array",
+      "items": {
+        "description": "Cloud Run service name.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags. Exactly one of image or source.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "description": "Flag --image. Container image to deploy.",
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "description": "Flag --source. Build source directory. A repo path is rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "description": "Flag --region. Default us-central1. Any region is accepted.",
+          "$ref": "../common/defs.schema.json#/$defs/region",
+          "default": "us-central1"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.cloudRun",
+      "path": "console/free_tier/cloudrun.sh",
+      "arguments": [
+        "web"
+      ],
+      "options": {
+        "image": "us-central1-docker.pkg.dev/example-project/repo/web:tag",
+        "region": "us-central1"
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "required": [
+            "options"
+          ],
+          "properties": {
+            "options": {
+              "description": "image is set and source is not.",
+              "required": [
+                "image"
+              ],
+              "not": {
+                "required": [
+                  "source"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "options"
+          ],
+          "properties": {
+            "options": {
+              "description": "source is set and image is not.",
+              "required": [
+                "source"
+              ],
+              "not": {
+                "required": [
+                  "image"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

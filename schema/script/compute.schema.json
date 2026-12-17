@@ -1,0 +1,642 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/compute.schema.json",
+  "title": "compute.sh",
+  "description": "console/free_tier/compute.sh creates Compute Engine instances by passing named flags to gcloud compute instances create. arguments are instance names, at least one. Every flag named in the usage and in menu_options.sh is a property. Other gcloud-wide flags are passed through and are not fields. The script does not fill defaults and does not enforce the Always Free e2-micro envelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the free_tier instance command.",
+      "const": "gcp.script.compute"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/compute.sh"
+    },
+    "arguments": {
+      "description": "Instance names. At least one. Names and flags may be mixed on the command line.",
+      "type": "array",
+      "items": {
+        "description": "Instance name.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "options": {
+      "description": "Named flags passed through to gcloud compute instances create.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bootDiskType": {
+          "description": "Flag --boot-disk-type. Named types are pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced, hyperdisk-extreme, hyperdisk-throughput, and hyperdisk-ml. pd-extreme also sets bootDiskProvisionedIops. Hyperdisk types also set bootDiskProvisionedThroughput.",
+          "enum": [
+            "pd-standard",
+            "pd-balanced",
+            "pd-ssd",
+            "pd-extreme",
+            "hyperdisk-balanced",
+            "hyperdisk-extreme",
+            "hyperdisk-throughput",
+            "hyperdisk-ml"
+          ]
+        },
+        "bootDiskSize": {
+          "description": "Flag --boot-disk-size. Size such as 50GB.",
+          "type": "string",
+          "minLength": 1
+        },
+        "bootDiskInterface": {
+          "description": "Flag --boot-disk-interface.",
+          "enum": [
+            "SCSI",
+            "NVME"
+          ]
+        },
+        "bootDiskDeviceName": {
+          "description": "Flag --boot-disk-device-name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "bootDiskAutoDelete": {
+          "description": "Flag --boot-disk-auto-delete. False sends --no-boot-disk-auto-delete.",
+          "type": "boolean"
+        },
+        "bootDiskProvisionedIops": {
+          "description": "Flag --boot-disk-provisioned-iops. Used with pd-extreme.",
+          "type": "integer"
+        },
+        "bootDiskProvisionedThroughput": {
+          "description": "Flag --boot-disk-provisioned-throughput. Used with hyperdisk types.",
+          "type": "integer"
+        },
+        "bootDiskKmsKey": {
+          "description": "Flag --boot-disk-kms-key.",
+          "type": "string",
+          "minLength": 1
+        },
+        "bootDiskKmsKeyring": {
+          "description": "Flag --boot-disk-kms-keyring.",
+          "type": "string",
+          "minLength": 1
+        },
+        "bootDiskKmsLocation": {
+          "description": "Flag --boot-disk-kms-location.",
+          "type": "string",
+          "minLength": 1
+        },
+        "bootDiskKmsProject": {
+          "description": "Flag --boot-disk-kms-project.",
+          "type": "string",
+          "minLength": 1
+        },
+        "createDisk": {
+          "description": "Flag --create-disk. Repeatable. Each item is a comma-separated key=value disk spec.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One --create-disk value.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "disk": {
+          "description": "Flag --disk. Repeatable. Each item is a comma-separated key=value attach spec.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One --disk value.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "localSsd": {
+          "description": "Flag --local-ssd. Repeatable. Each item is a comma-separated key=value spec.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One --local-ssd value.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "localSsdEncryptionMode": {
+          "description": "Flag --local-ssd-encryption-mode.",
+          "type": "string",
+          "minLength": 1
+        },
+        "localSsdRecoveryTimeout": {
+          "description": "Flag --local-ssd-recovery-timeout.",
+          "type": "string",
+          "minLength": 1
+        },
+        "discardLocalSsdsAtTerminationTimestamp": {
+          "description": "Flag --discard-local-ssds-at-termination-timestamp.",
+          "type": "string",
+          "minLength": 1
+        },
+        "zone": {
+          "description": "Flag --zone.",
+          "$ref": "../common/defs.schema.json#/$defs/zone"
+        },
+        "machineType": {
+          "description": "Flag --machine-type.",
+          "type": "string",
+          "minLength": 1
+        },
+        "customCpu": {
+          "description": "Flag --custom-cpu.",
+          "type": "integer"
+        },
+        "customMemory": {
+          "description": "Flag --custom-memory.",
+          "type": "integer"
+        },
+        "customExtensions": {
+          "description": "Flag --custom-extensions.",
+          "type": "boolean"
+        },
+        "customVmType": {
+          "description": "Flag --custom-vm-type.",
+          "type": "string",
+          "minLength": 1
+        },
+        "image": {
+          "description": "Flag --image.",
+          "type": "string",
+          "minLength": 1
+        },
+        "imageFamily": {
+          "description": "Flag --image-family.",
+          "type": "string",
+          "minLength": 1
+        },
+        "imageProject": {
+          "description": "Flag --image-project.",
+          "type": "string",
+          "minLength": 1
+        },
+        "imageFamilyScope": {
+          "description": "Flag --image-family-scope.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceSnapshot": {
+          "description": "Flag --source-snapshot.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceMachineImage": {
+          "description": "Flag --source-machine-image.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceMachineImageCsekKeyFile": {
+          "description": "Flag --source-machine-image-csek-key-file. A repo path is rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceInstanceTemplate": {
+          "description": "Flag --source-instance-template.",
+          "type": "string",
+          "minLength": 1
+        },
+        "accelerator": {
+          "description": "Flag --accelerator. Repeatable.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One --accelerator value.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "description": {
+          "description": "Flag --description.",
+          "type": "string",
+          "minLength": 1
+        },
+        "labels": {
+          "description": "Flag --labels. Comma-separated KEY=VALUE pairs.",
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "description": "Flag --tags. Repeatable.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One network tag.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "metadata": {
+          "description": "Flag --metadata. Repeatable.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One --metadata value.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "metadataFromFile": {
+          "description": "Flag --metadata-from-file. KEY=path pairs. Repo paths are rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1
+        },
+        "hostname": {
+          "description": "Flag --hostname.",
+          "type": "string",
+          "minLength": 1
+        },
+        "minCpuPlatform": {
+          "description": "Flag --min-cpu-platform.",
+          "type": "string",
+          "minLength": 1
+        },
+        "threadsPerCore": {
+          "description": "Flag --threads-per-core.",
+          "type": "integer"
+        },
+        "visibleCoreCount": {
+          "description": "Flag --visible-core-count.",
+          "type": "integer"
+        },
+        "turboMode": {
+          "description": "Flag --turbo-mode.",
+          "type": "string",
+          "minLength": 1
+        },
+        "enableDisplayDevice": {
+          "description": "Flag --enable-display-device.",
+          "type": "boolean"
+        },
+        "enableNestedVirtualization": {
+          "description": "Flag --enable-nested-virtualization. False sends --no-enable-nested-virtualization.",
+          "type": "boolean"
+        },
+        "enableUefiNetworking": {
+          "description": "Flag --enable-uefi-networking. False sends --no-enable-uefi-networking.",
+          "type": "boolean"
+        },
+        "eraseWindowsVssSignature": {
+          "description": "Flag --erase-windows-vss-signature.",
+          "type": "boolean"
+        },
+        "exposeHostTopology": {
+          "description": "Flag --expose-host-topology. False sends --no-expose-host-topology.",
+          "type": "boolean"
+        },
+        "canIpForward": {
+          "description": "Flag --can-ip-forward.",
+          "type": "boolean"
+        },
+        "deletionProtection": {
+          "description": "Flag --deletion-protection.",
+          "type": "boolean"
+        },
+        "preemptible": {
+          "description": "Flag --preemptible.",
+          "type": "boolean"
+        },
+        "provisioningModel": {
+          "description": "Flag --provisioning-model.",
+          "type": "string",
+          "minLength": 1
+        },
+        "maintenancePolicy": {
+          "description": "Flag --maintenance-policy.",
+          "type": "string",
+          "minLength": 1
+        },
+        "restartOnFailure": {
+          "description": "Flag --restart-on-failure. False sends --no-restart-on-failure.",
+          "type": "boolean"
+        },
+        "instanceTerminationAction": {
+          "description": "Flag --instance-termination-action.",
+          "type": "string",
+          "minLength": 1
+        },
+        "maxRunDuration": {
+          "description": "Flag --max-run-duration.",
+          "type": "string",
+          "minLength": 1
+        },
+        "terminationTime": {
+          "description": "Flag --termination-time.",
+          "type": "string",
+          "minLength": 1
+        },
+        "preemptionNoticeDuration": {
+          "description": "Flag --preemption-notice-duration.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gracefulShutdown": {
+          "description": "Flag --graceful-shutdown.",
+          "type": "boolean"
+        },
+        "gracefulShutdownMaxDuration": {
+          "description": "Flag --graceful-shutdown-max-duration.",
+          "type": "string",
+          "minLength": 1
+        },
+        "skipGuestOsShutdown": {
+          "description": "Flag --skip-guest-os-shutdown. False sends --no-skip-guest-os-shutdown.",
+          "type": "boolean"
+        },
+        "hostErrorTimeoutSeconds": {
+          "description": "Flag --host-error-timeout-seconds.",
+          "type": "integer"
+        },
+        "availabilityDomain": {
+          "description": "Flag --availability-domain.",
+          "type": "string",
+          "minLength": 1
+        },
+        "minNodeCpu": {
+          "description": "Flag --min-node-cpu.",
+          "type": "integer"
+        },
+        "performanceMonitoringUnit": {
+          "description": "Flag --performance-monitoring-unit.",
+          "type": "string",
+          "minLength": 1
+        },
+        "reservation": {
+          "description": "Flag --reservation.",
+          "type": "string",
+          "minLength": 1
+        },
+        "reservationAffinity": {
+          "description": "Flag --reservation-affinity.",
+          "type": "string",
+          "minLength": 1
+        },
+        "resourcePolicies": {
+          "description": "Flag --resource-policies.",
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceManagerTags": {
+          "description": "Flag --resource-manager-tags.",
+          "type": "string",
+          "minLength": 1
+        },
+        "node": {
+          "description": "Flag --node.",
+          "type": "string",
+          "minLength": 1
+        },
+        "nodeAffinityFile": {
+          "description": "Flag --node-affinity-file. A repo path is rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1
+        },
+        "nodeGroup": {
+          "description": "Flag --node-group.",
+          "type": "string",
+          "minLength": 1
+        },
+        "nodeProject": {
+          "description": "Flag --node-project.",
+          "type": "string",
+          "minLength": 1
+        },
+        "async": {
+          "description": "Flag --async.",
+          "type": "boolean"
+        },
+        "serviceAccount": {
+          "description": "Flag --service-account.",
+          "type": "string",
+          "minLength": 1
+        },
+        "noServiceAccount": {
+          "description": "Flag --no-service-account.",
+          "type": "boolean"
+        },
+        "scopes": {
+          "description": "Flag --scopes.",
+          "type": "string",
+          "minLength": 1
+        },
+        "noScopes": {
+          "description": "Flag --no-scopes.",
+          "type": "boolean"
+        },
+        "shieldedIntegrityMonitoring": {
+          "description": "Flag --shielded-integrity-monitoring. False sends --no-shielded-integrity-monitoring.",
+          "type": "boolean"
+        },
+        "shieldedSecureBoot": {
+          "description": "Flag --shielded-secure-boot. False sends --no-shielded-secure-boot.",
+          "type": "boolean"
+        },
+        "shieldedVtpm": {
+          "description": "Flag --shielded-vtpm. False sends --no-shielded-vtpm.",
+          "type": "boolean"
+        },
+        "confidentialCompute": {
+          "description": "Flag --confidential-compute.",
+          "type": "boolean"
+        },
+        "confidentialComputeType": {
+          "description": "Flag --confidential-compute-type.",
+          "type": "string",
+          "minLength": 1
+        },
+        "identity": {
+          "description": "Flag --identity.",
+          "type": "string",
+          "minLength": 1
+        },
+        "identityCertificate": {
+          "description": "Flag --identity-certificate. False sends --no-identity-certificate.",
+          "type": "boolean"
+        },
+        "identityType": {
+          "description": "Flag --identity-type.",
+          "type": "string",
+          "minLength": 1
+        },
+        "keyRevocationActionType": {
+          "description": "Flag --key-revocation-action-type.",
+          "type": "string",
+          "minLength": 1
+        },
+        "instanceKmsKey": {
+          "description": "Flag --instance-kms-key.",
+          "type": "string",
+          "minLength": 1
+        },
+        "instanceKmsKeyring": {
+          "description": "Flag --instance-kms-keyring.",
+          "type": "string",
+          "minLength": 1
+        },
+        "instanceKmsLocation": {
+          "description": "Flag --instance-kms-location.",
+          "type": "string",
+          "minLength": 1
+        },
+        "instanceKmsProject": {
+          "description": "Flag --instance-kms-project.",
+          "type": "string",
+          "minLength": 1
+        },
+        "csekKeyFile": {
+          "description": "Flag --csek-key-file. A repo path is rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1
+        },
+        "requireCsekKeyCreate": {
+          "description": "Flag --require-csek-key-create. False sends --no-require-csek-key-create.",
+          "type": "boolean"
+        },
+        "svsmConfig": {
+          "description": "Flag --svsm-config.",
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "description": "Flag --address.",
+          "type": "string",
+          "minLength": 1
+        },
+        "noAddress": {
+          "description": "Flag --no-address.",
+          "type": "boolean"
+        },
+        "network": {
+          "description": "Flag --network.",
+          "type": "string",
+          "minLength": 1
+        },
+        "subnet": {
+          "description": "Flag --subnet.",
+          "type": "string",
+          "minLength": 1
+        },
+        "networkTier": {
+          "description": "Flag --network-tier.",
+          "type": "string",
+          "minLength": 1
+        },
+        "networkInterface": {
+          "description": "Flag --network-interface. Repeatable.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One --network-interface value.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "networkPerformanceConfigs": {
+          "description": "Flag --network-performance-configs.",
+          "type": "string",
+          "minLength": 1
+        },
+        "privateNetworkIp": {
+          "description": "Flag --private-network-ip.",
+          "type": "string",
+          "minLength": 1
+        },
+        "stackType": {
+          "description": "Flag --stack-type.",
+          "type": "string",
+          "minLength": 1
+        },
+        "publicPtr": {
+          "description": "Flag --public-ptr. False sends --no-public-ptr.",
+          "type": "boolean"
+        },
+        "publicPtrDomain": {
+          "description": "Flag --public-ptr-domain.",
+          "type": "string",
+          "minLength": 1
+        },
+        "noPublicPtrDomain": {
+          "description": "Flag --no-public-ptr-domain.",
+          "type": "boolean"
+        },
+        "externalIpv6Address": {
+          "description": "Flag --external-ipv6-address.",
+          "type": "string",
+          "minLength": 1
+        },
+        "externalIpv6PrefixLength": {
+          "description": "Flag --external-ipv6-prefix-length.",
+          "type": "integer"
+        },
+        "internalIpv6Address": {
+          "description": "Flag --internal-ipv6-address.",
+          "type": "string",
+          "minLength": 1
+        },
+        "internalIpv6PrefixLength": {
+          "description": "Flag --internal-ipv6-prefix-length.",
+          "type": "integer"
+        },
+        "ipv6NetworkTier": {
+          "description": "Flag --ipv6-network-tier.",
+          "type": "string",
+          "minLength": 1
+        },
+        "ipv6PublicPtrDomain": {
+          "description": "Flag --ipv6-public-ptr-domain.",
+          "type": "string",
+          "minLength": 1
+        },
+        "privateIpv6GoogleAccessType": {
+          "description": "Flag --private-ipv6-google-access-type.",
+          "type": "string",
+          "minLength": 1
+        },
+        "requestValidForDuration": {
+          "description": "Flag --request-valid-for-duration.",
+          "type": "string",
+          "minLength": 1
+        },
+        "project": {
+          "description": "Flag --project. GCP project id.",
+          "$ref": "../common/defs.schema.json#/$defs/projectId"
+        },
+        "quiet": {
+          "description": "Flag --quiet.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.compute",
+      "path": "console/free_tier/compute.sh",
+      "arguments": [
+        "web-1"
+      ],
+      "options": {
+        "zone": "europe-west1-b",
+        "machineType": "n2-standard-2",
+        "imageFamily": "debian-13",
+        "imageProject": "debian-cloud",
+        "bootDiskType": "pd-ssd",
+        "bootDiskSize": "50GB",
+        "createDisk": [
+          "name=web-1-data,type=pd-balanced,size=100GB,auto-delete=yes"
+        ]
+      }
+    }
+  ]
+}

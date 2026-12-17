@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/push.schema.json",
+  "title": "push.sh",
+  "description": "console/scripts/img/push.sh pushes an image with the host Docker daemon. Named flags are --tag and --configure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for docker push.",
+      "const": "gcp.script.push"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/scripts/img/push.sh"
+    },
+    "arguments": {
+      "description": "Image to push. Exactly one.",
+      "type": "array",
+      "items": {
+        "description": "Image reference, such as europe-west1-docker.pkg.dev/PROJECT/REPO/IMAGE:tag.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tag": {
+          "description": "Flag --tag. Local image to docker tag onto the destination before push.",
+          "type": "string",
+          "minLength": 1
+        },
+        "configure": {
+          "description": "Flag --configure. Run configure-docker.sh for the image host before push.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.push",
+      "path": "console/scripts/img/push.sh",
+      "arguments": [
+        "europe-west1-docker.pkg.dev/example-project/repo/app:tag"
+      ],
+      "options": {
+        "tag": "my-app:local",
+        "configure": true
+      }
+    }
+  ]
+}

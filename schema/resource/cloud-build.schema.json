@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/cloud-build.schema.json",
+  "title": "Cloud Build submission",
+  "description": "Build submitted by free_tier/cloudbuild.sh through gcloud builds submit. Machine type is unset unless machineType is given. Source defaults to . in the script. Set source or noSource. Local source, --config, and --ignore-file paths under the repo are rewritten to /workspace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a Cloud Build submission.",
+      "const": "gcp.cloudbuild.build"
+    },
+    "source": {
+      "description": "Source directory, gs:// URL, http(s) Git URL, or projects/... repository. Mutually exclusive with noSource.",
+      "type": "string",
+      "minLength": 1
+    },
+    "noSource": {
+      "description": "Submit with --no-source. Mutually exclusive with source.",
+      "const": true
+    },
+    "config": {
+      "description": "Build config file, YAML or JSON.",
+      "type": "string",
+      "minLength": 1
+    },
+    "tag": {
+      "description": "Image to build from a Dockerfile in source and push. The gcloud flag is --tag.",
+      "type": "string",
+      "minLength": 1
+    },
+    "pack": {
+      "description": "CNCF buildpacks build. image is required by cloudbuild.sh.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image"
+      ],
+      "properties": {
+        "builder": {
+          "description": "Buildpacks builder image. Optional.",
+          "type": "string",
+          "minLength": 1
+        },
+        "image": {
+          "description": "Image the buildpacks build pushes.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "machineType": {
+      "description": "Cloud Build worker machine type. Unset unless provided.",
+      "enum": [
+        "e2-medium",
+        "e2-standard-2",
+        "e2-highcpu-8",
+        "e2-highcpu-32",
+        "n1-highcpu-8",
+        "n1-highcpu-32"
+      ]
+    },
+    "diskSizeGb": {
+      "description": "Worker disk size in GB.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "timeout": {
+      "description": "Build timeout, such as 2h15m5s, or a number of seconds when unitless.",
+      "type": "string",
+      "pattern": "^(?:[0-9]+[hms])+$|^[0-9]+$"
+    },
+    "region": {
+      "description": "Cloud Build region.",
+      "type": "string",
+      "minLength": 1
+    },
+    "substitutions": {
+      "description": "Build substitutions passed as KEY=VALUE.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "Map value.",
+        "type": "string"
+      },
+      "propertyNames": {
+        "description": "Substitution name, such as _IMAGE.",
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+      }
+    },
+    "serviceAccount": {
+      "description": "Build service account email or resource name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "workerPool": {
+      "description": "Private worker pool resource, projects/.../locations/.../workerPools/...",
+      "type": "string",
+      "pattern": "^projects/[^/]+/locations/[^/]+/workerPools/[^/]+$"
+    },
+    "workerRelease": {
+      "description": "Worker release channel rapid, regular, or stable, or a worker version.",
+      "type": "string",
+      "minLength": 1
+    },
+    "dir": {
+      "description": "Directory relative to a repository source.",
+      "type": "string",
+      "minLength": 1
+    },
+    "gcsLogDir": {
+      "description": "Cloud Storage directory for build logs.",
+      "type": "string",
+      "minLength": 1
+    },
+    "gcsSourceStagingDir": {
+      "description": "Cloud Storage directory for uploaded source.",
+      "type": "string",
+      "minLength": 1
+    },
+    "gitSourceDir": {
+      "description": "Directory relative to a Git source.",
+      "type": "string",
+      "minLength": 1
+    },
+    "gitSourceRevision": {
+      "description": "Git branch, tag, SHA, or ref.",
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "description": "Revision for a 2nd gen or Developer Connect repository.",
+      "type": "string",
+      "minLength": 1
+    },
+    "ignoreFile": {
+      "description": "Ignore file used instead of .gcloudignore.",
+      "type": "string",
+      "minLength": 1
+    },
+    "defaultBucketsBehavior": {
+      "description": "Default bucket behavior for the build.",
+      "enum": [
+        "legacy-bucket",
+        "regional-user-owned-bucket"
+      ]
+    },
+    "pollingIntervalSeconds": {
+      "description": "Status poll interval in seconds. The gcloud default is 1.",
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "noCache": {
+      "description": "Disable the Kaniko layer cache.",
+      "type": "boolean"
+    },
+    "async": {
+      "description": "Return after the build is created.",
+      "type": "boolean"
+    },
+    "suppressLogs": {
+      "description": "Do not stream logs to stdout.",
+      "type": "boolean"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.cloudbuild.build",
+      "source": ".",
+      "config": "cloudbuild.yaml",
+      "tag": "us-central1-docker.pkg.dev/example-project/apps/web:tag",
+      "machineType": "e2-standard-2",
+      "diskSizeGb": 100,
+      "timeout": "2h15m5s",
+      "region": "us-central1",
+      "substitutions": {
+        "_IMAGE": "web"
+      },
+      "serviceAccount": "nineai-remote-owner@example-project.iam.gserviceaccount.com",
+      "workerPool": "projects/example-project/locations/us-central1/workerPools/default",
+      "workerRelease": "stable",
+      "dir": "app",
+      "gcsLogDir": "gs://example-project_cloudbuild/logs",
+      "gcsSourceStagingDir": "gs://example-project_cloudbuild/source",
+      "gitSourceDir": "app",
+      "gitSourceRevision": "master",
+      "revision": "master",
+      "ignoreFile": ".gcloudignore",
+      "defaultBucketsBehavior": "regional-user-owned-bucket",
+      "pollingIntervalSeconds": 1,
+      "noCache": false,
+      "async": false,
+      "suppressLogs": false
+    }
+  ],
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "required": [
+            "source"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "noSource"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "noSource"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "source"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -109,4 +109,105 @@ rc=$?
 set -e
 assert_rc_contains "app flexible refused" "$rc" "$out" "Standard only"
 
+# shellcheck source=console/free_tier/menu_options.sh
+source "$ROOT/menu_options.sh"
+
+assert_eq() {
+  local msg="$1" got="$2" want="$3"
+  if [[ "$got" == "$want" ]]; then
+    echo "OK ${msg}"
+  else
+    echo "FAIL ${msg}"
+    printf ' got: %s\n want: %s\n' "$got" "$want"
+    fail=1
+  fi
+}
+
+assert_eq "storage location choices" \
+  "${q_choices[storage.sh|location]}" \
+  "us-central1|us-east1|us-west1"
+assert_eq "compute no-address type" "${q_type[compute.sh|no-address]}" "bool"
+assert_eq "compute interface type" "${q_type[compute.sh|boot-disk-interface]}" "enum"
+assert_eq "compute interface choices" \
+  "${q_choices[compute.sh|boot-disk-interface]}" \
+  "SCSI|NVME"
+
+q_apply_help_defaults storage.sh "$(bash "$ROOT/storage.sh" --help)"
+q_apply_help_defaults secrets.sh "$(bash "$ROOT/secrets.sh" --help)"
+q_apply_help_defaults cloudbuild.sh "$(bash "$ROOT/cloudbuild.sh" --help)"
+q_apply_help_defaults appengine.sh "$(bash "$ROOT/appengine.sh" --help)"
+q_apply_help_defaults initialize.sh "$(bash "$ROOT/initialize.sh" --help)"
+q_apply_help_defaults cloudrun.sh "$(bash "$ROOT/cloudrun.sh" --help)"
+assert_eq "storage default" "${q_val[storage.sh|location]:-}" "us-central1"
+assert_eq "secrets default" "${q_val[secrets.sh|replication-policy]:-}" "automatic"
+assert_eq "cloudbuild source default" "${q_val[cloudbuild.sh|source]:-}" "."
+assert_eq "cloudbuild poll default" "${q_val[cloudbuild.sh|polling-interval]:-}" "1"
+assert_eq "appengine yaml default" "${q_val[appengine.sh|app-yaml]:-}" "app.yaml"
+assert_eq "initialize region default" "${q_val[initialize.sh|region]:-}" "us-central1"
+assert_eq "cloudrun region default" "${q_val[cloudrun.sh|region]:-}" "us-central1"
+
+read -r box_h box_w box_list < <(fit_box 24 80)
+if ((box_h <= 24 && box_w <= 80 && box_h >= 1 && box_w >= 1 && box_list >= 1 && box_list <= box_h)); then
+  echo "OK fit 24x80"
+else
+  echo "FAIL fit 24x80 (${box_h}x${box_w} list ${box_list})"
+  fail=1
+fi
+read -r box_h box_w box_list < <(fit_box 10 30)
+if ((box_h <= 10 && box_w <= 30 && box_h >= 1 && box_w >= 1 && box_list >= 1 && box_list <= box_h)); then
+  echo "OK fit 10x30"
+else
+  echo "FAIL fit 10x30 (${box_h}x${box_w} list ${box_list})"
+  fail=1
+fi
+
+set +e
+err="$(q_apply storage.sh 'location(us-central1|us-east1|us-west1)' europe-west1)"
+rc=$?
+set -e
+assert_rc_contains "storage location rejected" "$rc" "$err" "us-central1"
+
+q_apply storage.sh bucket my-bucket
+q_apply storage.sh 'location(us-central1|us-east1|us-west1)' us-east1
+storage_args=()
+q_build storage.sh storage_args
+got="$(printf '%s\n' "${storage_args[@]}")"
+assert_eq "storage argv" "$got" $'my-bucket\n--location=us-east1'
+
+q_apply compute.sh 'create-disk#add' 'name=a,size=1'
+q_apply compute.sh 'create-disk#add' 'name=b,size=2'
+compute_args=()
+q_build compute.sh compute_args
+got="$(printf '%s\n' "${compute_args[@]}")"
+assert_contains "create-disk a" "$got" "--create-disk=name=a,size=1"
+assert_contains "create-disk b" "$got" "--create-disk=name=b,size=2"
+
+q_apply compute.sh 'no-address(on|off)' on
+q_apply compute.sh 'boot-disk-auto-delete(on|off)' off
+compute_args=()
+q_build compute.sh compute_args
+got="$(printf '%s\n' "${compute_args[@]}")"
+assert_contains "no-address flag" "$got" "--no-address"
+assert_contains "boot disk off" "$got" "--no-boot-disk-auto-delete"
+
+set +e
+err="$(q_apply compute.sh custom-cpu 10GB)"
+rc=$?
+set -e
+assert_rc_contains "cpu integer rejected" "$rc" "$err" "integer required"
+
+flags=""
+for script in initialize.sh compute.sh storage.sh secrets.sh pubsub.sh cloudrun.sh functions.sh appengine.sh cloudbuild.sh; do
+  while IFS= read -r id || [[ -n "$id" ]]; do
+    [[ -z "$id" ]] && continue
+    flags+=" ${q_flag[$script|$id]:-} ${q_neg[$script|$id]:-}"
+  done <<<"${q_ids[$script]}"
+done
+if [[ "$flags" == *--no-cpu-throttling* || "$flags" == *--gen2* || "$flags" == *--default-storage-class* ]]; then
+  echo "FAIL refused flags absent"
+  fail=1
+else
+  echo "OK refused flags absent"
+fi
+
 exit "$fail"

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/address.schema.json",
+  "title": "Regional external address",
+  "description": "Regional external IPv4 address created by gce_ensure_address. The helper reserves the address and prints it. An external IPv4 is not part of the Compute Engine Always Free envelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "region"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a reserved external address.",
+      "const": "gcp.compute.address"
+    },
+    "name": {
+      "description": "Address resource name.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "region": {
+      "description": "Region of the reserved address. gce_ensure_address requires it.",
+      "$ref": "../common/defs.schema.json#/$defs/region"
+    },
+    "addressType": {
+      "description": "Address type. This unit reserves external addresses.",
+      "const": "EXTERNAL"
+    },
+    "ipVersion": {
+      "description": "IP version. This unit reserves IPv4 addresses.",
+      "const": "IPV4"
+    },
+    "address": {
+      "description": "Reserved IPv4 address once GCP has assigned it, or a dotted address already known to the operator.",
+      "type": "string",
+      "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.compute.address",
+      "name": "vpnbox1-ip",
+      "region": "europe-west1",
+      "addressType": "EXTERNAL",
+      "ipVersion": "IPV4",
+      "address": "203.0.113.10"
+    }
+  ]
+}

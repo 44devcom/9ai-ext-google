@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/cloudshell-start.schema.json",
+  "title": "cloudshell-start.sh",
+  "description": "gce/cloudshell-start.sh clones this repo when Open in Cloud Shell cannot. No flags. Inputs are environment variables.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the Cloud Shell clone fallback.",
+      "const": "gcp.script.cloudshellStart"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "gce/cloudshell-start.sh"
+    },
+    "options": {
+      "description": "Environment inputs.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repoSlug": {
+          "description": "Environment REPO_SLUG. Default 44devcom/9ai-ext-google.",
+          "type": "string",
+          "minLength": 1,
+          "default": "44devcom/9ai-ext-google"
+        },
+        "repoHttps": {
+          "description": "Environment REPO_HTTPS. Default https://github.com/$REPO_SLUG.git.",
+          "type": "string",
+          "minLength": 1,
+          "default": "https://github.com/44devcom/9ai-ext-google.git"
+        },
+        "dest": {
+          "description": "Environment DEST. Clone directory. Default $HOME/9ai-ext-google.",
+          "type": "string",
+          "minLength": 1
+        },
+        "launchTutorial": {
+          "description": "Environment LAUNCH_TUTORIAL. Default 1. Passed through to cloudshell-ready.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "1"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.cloudshellStart",
+      "path": "gce/cloudshell-start.sh",
+      "options": {
+        "repoSlug": "44devcom/9ai-ext-google",
+        "repoHttps": "https://github.com/44devcom/9ai-ext-google.git",
+        "dest": "/home/user/9ai-ext-google",
+        "launchTutorial": "1"
+      }
+    }
+  ]
+}

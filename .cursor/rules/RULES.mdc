@@ -19,6 +19,14 @@ vault-projected runs (`core/vault`) can reach it via
 
 Advisory: compose path is the reachability contract; enforce via review.
 
+## GCP-003 — MUST specify each operator script and its named options in schema/script
+
+Operator scripts and the options they name live in `schema/script/`. A flag
+named in `usage()` is a property. `--help` is not a property. A flag the
+script only forwards is not.
+
+Advisory: script interface stays in the schema catalog; enforce via review.
+
 ## DOC-001 — MUST NOT cross-link or cross-write outside this unit in corpus files
 
 Corpus files stay inside this unit.

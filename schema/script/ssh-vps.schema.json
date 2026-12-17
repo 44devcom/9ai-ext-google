@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/ssh-vps.schema.json",
+  "title": "ssh-vps.sh",
+  "description": "Invocation of gce/ssh-vps.sh. This is the command, not the VM it creates. Derived resource names stay on gcp.workspace.sshVps. Defaults are zone europe-west1-b, region europe-west1, machine type e2-small, disk 20 GB, user debian.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the SSH VPS operator command.",
+      "const": "gcp.script.sshVps"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "gce/ssh-vps.sh"
+    },
+    "arguments": {
+      "description": "Operator name. Exactly one. Must match ^[a-z][a-z0-9-]{0,30}$.",
+      "type": "array",
+      "items": {
+        "description": "Name accepted by ssh-vps.sh. Must match ^[a-z][a-z0-9-]{0,30}$.",
+        "$ref": "../common/defs.schema.json#/$defs/sshVpsName"
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zone": {
+          "description": "Flag --zone. Default europe-west1-b or CLOUDSDK_COMPUTE_ZONE.",
+          "$ref": "../common/defs.schema.json#/$defs/zone",
+          "default": "europe-west1-b"
+        },
+        "region": {
+          "description": "Flag --region. Default europe-west1 or CLOUDSDK_COMPUTE_REGION.",
+          "$ref": "../common/defs.schema.json#/$defs/region",
+          "default": "europe-west1"
+        },
+        "machineType": {
+          "description": "Flag --machine-type. Default e2-small.",
+          "type": "string",
+          "minLength": 1,
+          "default": "e2-small"
+        },
+        "diskGb": {
+          "description": "Flag --disk-gb. Boot disk size in GB. Default 20.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 20
+        },
+        "sshUser": {
+          "description": "Flag --ssh-user. Printed in ssh=. Default debian.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+          "default": "debian"
+        },
+        "sshPubkey": {
+          "description": "Flag --ssh-pubkey. Path to an OpenSSH public key file. Not a private key.",
+          "type": "string",
+          "minLength": 1
+        },
+        "extraPorts": {
+          "description": "Flag --extra-ports. Comma-separated allow specs, such as tcp:9418,udp:1194.",
+          "type": "string",
+          "minLength": 1
+        },
+        "dryRun": {
+          "description": "Flag --dry-run. Print steps and do not call gcloud.",
+          "type": "boolean"
+        },
+        "delete": {
+          "description": "Flag --delete. Tear down the instance, firewalls, address, and network.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.sshVps",
+      "path": "gce/ssh-vps.sh",
+      "arguments": [
+        "vpnbox1"
+      ],
+      "options": {
+        "zone": "europe-west1-b",
+        "region": "europe-west1",
+        "machineType": "e2-small",
+        "diskGb": 20,
+        "sshUser": "debian",
+        "sshPubkey": "id_ed25519.pub",
+        "extraPorts": "tcp:9418,udp:1194",
+        "dryRun": true,
+        "delete": false
+      }
+    }
+  ]
+}

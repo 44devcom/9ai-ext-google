@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/cloud-run-service.schema.json",
+  "title": "Cloud Run service",
+  "description": "Cloud Run service deployed by free_tier/cloudrun.sh with request-based billing. Always Free covers 2 million requests, 360,000 GB-seconds, 180,000 vCPU-seconds, and 1 GB of North America egress. cpuThrottling is always true. Jobs, worker pools, and instance-based billing (--no-cpu-throttling) are outside this object. Region defaults to us-central1 and any region is accepted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "region",
+    "cpuThrottling"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a request-billed Cloud Run service.",
+      "const": "gcp.run.service"
+    },
+    "name": {
+      "description": "Cloud Run service name.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "region": {
+      "description": "Cloud Run region. The script default is us-central1.",
+      "$ref": "../common/defs.schema.json#/$defs/region"
+    },
+    "cpuThrottling": {
+      "description": "CPU throttling. The script always sets --cpu-throttling and refuses --no-cpu-throttling.",
+      "const": true
+    },
+    "image": {
+      "description": "Container image to deploy. Set this or source.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "description": "Source directory or remote source to build. Set this or image. Local paths under the repo are rewritten to /workspace by the script.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.run.service",
+      "name": "web",
+      "region": "us-central1",
+      "cpuThrottling": true,
+      "image": "us-central1-docker.pkg.dev/example-project/apps/web:tag"
+    }
+  ],
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "required": [
+            "image"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "source"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "source"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "image"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

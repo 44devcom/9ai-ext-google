@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/pubsub-subscription.schema.json",
+  "title": "Pub/Sub pull subscription",
+  "description": "Pull subscription created by pubsub.sh --subscription. That script only creates pull subscriptions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "topic",
+    "delivery"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a pull subscription.",
+      "const": "gcp.pubsub.subscription"
+    },
+    "name": {
+      "description": "Subscription name.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "topic": {
+      "description": "Topic this subscription pulls from.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "delivery": {
+      "description": "Delivery method. pubsub.sh only creates pull subscriptions.",
+      "const": "pull"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.pubsub.subscription",
+      "name": "events-pull",
+      "topic": "events",
+      "delivery": "pull"
+    }
+  ]
+}

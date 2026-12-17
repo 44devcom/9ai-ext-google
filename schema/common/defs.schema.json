@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/common/defs.schema.json",
+  "title": "Shared GCP object fields",
+  "description": "Reusable field schemas for the GCP object catalog. Other files reference $defs. This object bundles one of each field so the shared shapes validate on their own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "projectId",
+    "resourceName",
+    "sshVpsName",
+    "zone",
+    "region",
+    "labels",
+    "portAllow"
+  ],
+  "properties": {
+    "projectId": {
+      "description": "GCP project id. 6 to 30 characters, starting with a letter and ending with a letter or digit. Hyphens are allowed in the middle.",
+      "$ref": "#/$defs/projectId"
+    },
+    "resourceName": {
+      "description": "Short GCP resource name used by this catalog. Starts with a letter. The rest is lowercase letters, digits, or hyphens, and the name ends with a letter or digit.",
+      "$ref": "#/$defs/resourceName"
+    },
+    "sshVpsName": {
+      "description": "Operator name accepted by gce/ssh-vps.sh. Must match ^[a-z][a-z0-9-]{0,30}$.",
+      "$ref": "#/$defs/sshVpsName"
+    },
+    "zone": {
+      "description": "Compute Engine zone, such as europe-west1-b or us-central1-a.",
+      "$ref": "#/$defs/zone"
+    },
+    "region": {
+      "description": "GCP region, such as europe-west1 or us-central1.",
+      "$ref": "#/$defs/region"
+    },
+    "labels": {
+      "description": "User labels. Keys start with a lowercase letter and contain lowercase letters, digits, underscores, or hyphens. Values are strings.",
+      "$ref": "#/$defs/labels"
+    },
+    "portAllow": {
+      "description": "One ingress allow entry. This is the object form of a gcloud --allow spec such as tcp:22.",
+      "$ref": "#/$defs/portAllow"
+    }
+  },
+  "examples": [
+    {
+      "projectId": "example-project",
+      "resourceName": "vpnbox1",
+      "sshVpsName": "vpnbox1",
+      "zone": "europe-west1-b",
+      "region": "europe-west1",
+      "labels": {
+        "role": "ssh"
+      },
+      "portAllow": {
+        "protocol": "tcp",
+        "ports": [
+          "22"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "projectId": {
+      "description": "GCP project id. 6 to 30 characters, starting with a letter and ending with a letter or digit. Hyphens are allowed in the middle.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$",
+      "examples": [
+        "example-project"
+      ]
+    },
+    "resourceName": {
+      "description": "Short GCP resource name used by this catalog. Starts with a letter. The rest is lowercase letters, digits, or hyphens, and the name ends with a letter or digit.",
+      "type": "string",
+      "pattern": "^[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "sshVpsName": {
+      "description": "Operator name accepted by gce/ssh-vps.sh. Must match ^[a-z][a-z0-9-]{0,30}$.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$"
+    },
+    "zone": {
+      "description": "Compute Engine zone, such as europe-west1-b or us-central1-a.",
+      "type": "string",
+      "pattern": "^[a-z]+(?:-[a-z]+)+[0-9]+-[a-z]$"
+    },
+    "region": {
+      "description": "GCP region, such as europe-west1 or us-central1.",
+      "type": "string",
+      "pattern": "^[a-z]+(?:-[a-z]+)+[0-9]+$"
+    },
+    "labels": {
+      "description": "User labels. Keys start with a lowercase letter and contain lowercase letters, digits, underscores, or hyphens. Values are strings.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "Label value.",
+        "type": "string"
+      },
+      "propertyNames": {
+        "description": "Label key.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,62}$"
+      }
+    },
+    "portAllow": {
+      "description": "One ingress allow entry. This is the object form of a gcloud --allow spec such as tcp:22.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol"
+      ],
+      "properties": {
+        "protocol": {
+          "description": "IP protocol to allow.",
+          "enum": [
+            "tcp",
+            "udp",
+            "icmp"
+          ]
+        },
+        "ports": {
+          "description": "Port numbers or inclusive ranges, such as 22 or 8000-8010. Omit for icmp, which has no ports.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "description": "A single port or a range written as start-end.",
+            "type": "string",
+            "pattern": "^[0-9]{1,5}(?:-[0-9]{1,5})?$"
+          }
+        }
+      }
+    }
+  }
+}

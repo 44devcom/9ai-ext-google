@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/export.schema.json",
+  "title": "export.sh",
+  "description": "console/scripts/export.sh prints a shell export for GCP_CREDENTIALS_JSON. It does not write a file. No flags. Omit arguments to read JSON from stdin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the credentials export helper.",
+      "const": "gcp.script.export"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/scripts/export.sh"
+    },
+    "arguments": {
+      "description": "Optional path to a service account key file. At most one.",
+      "type": "array",
+      "items": {
+        "description": "Key file path. Not the key bytes.",
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 1
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.export",
+      "path": "console/scripts/export.sh",
+      "arguments": [
+        "gcp.key.json"
+      ]
+    }
+  ]
+}

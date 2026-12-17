@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/disk.schema.json",
+  "title": "Persistent disk",
+  "description": "Persistent disk used as a boot disk or an extra data disk. Always Free covers 30 GB-months of pd-standard. This schema records that allowance and does not enforce it. pd-extreme requires provisionedIops. Hyperdisk types require provisionedThroughput.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name",
+    "sizeGb",
+    "type"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a persistent disk.",
+      "const": "gcp.compute.disk"
+    },
+    "name": {
+      "description": "Disk name.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "sizeGb": {
+      "description": "Disk size in gigabytes.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "description": "Persistent disk type accepted by compute.sh.",
+      "enum": [
+        "pd-standard",
+        "pd-balanced",
+        "pd-ssd",
+        "pd-extreme",
+        "hyperdisk-balanced",
+        "hyperdisk-extreme",
+        "hyperdisk-throughput",
+        "hyperdisk-ml"
+      ]
+    },
+    "interface": {
+      "description": "Disk interface.",
+      "enum": [
+        "SCSI",
+        "NVME"
+      ]
+    },
+    "boot": {
+      "description": "True when this disk is the instance boot disk.",
+      "type": "boolean"
+    },
+    "autoDelete": {
+      "description": "Delete the disk when the instance is deleted.",
+      "type": "boolean"
+    },
+    "provisionedIops": {
+      "description": "Provisioned IOPS. Required for pd-extreme.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "provisionedThroughput": {
+      "description": "Provisioned throughput in MB/s. Required for hyperdisk types.",
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.compute.disk",
+      "name": "web-1-data",
+      "sizeGb": 30,
+      "type": "pd-standard",
+      "interface": "SCSI",
+      "boot": false,
+      "autoDelete": true
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "description": "Extreme persistent disk, which needs provisioned IOPS.",
+            "const": "pd-extreme"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "provisionedIops"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "description": "Hyperdisk type, which needs provisioned throughput.",
+            "enum": [
+              "hyperdisk-balanced",
+              "hyperdisk-extreme",
+              "hyperdisk-throughput",
+              "hyperdisk-ml"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "provisionedThroughput"
+        ]
+      }
+    }
+  ]
+}

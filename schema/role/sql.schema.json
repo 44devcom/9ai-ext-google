@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/role/sql.schema.json",
+  "title": "SQL role",
+  "description": "Turns a VM into a SQL server. This is a guest role, not Cloud SQL. Engine selects the listen port: PostgreSQL 5432, MySQL and MariaDB 3306, SQL Server 1433. SQL Server requires a Windows image. The other engines require a Debian or Ubuntu family. The role records access settings and does not contain install steps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "engine",
+    "version",
+    "adminUser",
+    "port",
+    "imageProject",
+    "imageFamily"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a SQL server role on a VM.",
+      "const": "gcp.role.sql"
+    },
+    "engine": {
+      "description": "Database engine.",
+      "enum": [
+        "postgresql",
+        "mysql",
+        "mariadb",
+        "sqlserver"
+      ]
+    },
+    "version": {
+      "description": "Engine version, such as 16 for PostgreSQL or 2022 for SQL Server.",
+      "type": "string",
+      "minLength": 1
+    },
+    "adminUser": {
+      "description": "Administrative database user.",
+      "type": "string",
+      "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]{0,31}$"
+    },
+    "port": {
+      "description": "TCP listen port. Constrained by engine.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "listenAddress": {
+      "description": "Address the engine binds. 127.0.0.1 keeps it on the guest. 0.0.0.0 listens on every interface.",
+      "type": "string",
+      "minLength": 1
+    },
+    "databases": {
+      "description": "Database names to create.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "description": "One database name.",
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+      }
+    },
+    "dataDisk": {
+      "description": "Name of the data disk that holds database files.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "imageProject": {
+      "description": "Guest image project. windows-cloud for SQL Server, otherwise debian-cloud or ubuntu-os-cloud.",
+      "type": "string",
+      "minLength": 1
+    },
+    "imageFamily": {
+      "description": "Guest image family matching imageProject.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.role.sql",
+      "engine": "postgresql",
+      "version": "16",
+      "adminUser": "postgres",
+      "port": 5432,
+      "listenAddress": "127.0.0.1",
+      "databases": [
+        "app"
+      ],
+      "dataDisk": "vpnbox1-data",
+      "imageProject": "debian-cloud",
+      "imageFamily": "debian-12"
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "engine"
+        ],
+        "properties": {
+          "engine": {
+            "description": "Engine postgresql.",
+            "const": "postgresql"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "port"
+        ],
+        "properties": {
+          "port": {
+            "description": "postgresql listens on TCP 5432.",
+            "const": 5432
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "engine"
+        ],
+        "properties": {
+          "engine": {
+            "description": "Engine mysql.",
+            "const": "mysql"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "port"
+        ],
+        "properties": {
+          "port": {
+            "description": "mysql listens on TCP 3306.",
+            "const": 3306
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "engine"
+        ],
+        "properties": {
+          "engine": {
+            "description": "Engine mariadb.",
+            "const": "mariadb"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "port"
+        ],
+        "properties": {
+          "port": {
+            "description": "mariadb listens on TCP 3306.",
+            "const": 3306
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "engine"
+        ],
+        "properties": {
+          "engine": {
+            "description": "Engine sqlserver.",
+            "const": "sqlserver"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "port"
+        ],
+        "properties": {
+          "port": {
+            "description": "sqlserver listens on TCP 1433.",
+            "const": 1433
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "engine"
+        ],
+        "properties": {
+          "engine": {
+            "description": "SQL Server requires a Windows image.",
+            "const": "sqlserver"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "imageProject",
+          "imageFamily"
+        ],
+        "properties": {
+          "imageProject": {
+            "description": "Windows image project for SQL Server.",
+            "const": "windows-cloud"
+          },
+          "imageFamily": {
+            "description": "Windows image family for SQL Server.",
+            "enum": [
+              "windows-2022",
+              "windows-2022-core",
+              "windows-2019"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "engine"
+        ],
+        "properties": {
+          "engine": {
+            "description": "Linux SQL engine.",
+            "enum": [
+              "postgresql",
+              "mysql",
+              "mariadb"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "imageProject",
+          "imageFamily"
+        ],
+        "properties": {
+          "imageProject": {
+            "description": "Debian or Ubuntu image project.",
+            "enum": [
+              "debian-cloud",
+              "ubuntu-os-cloud"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "imageProject"
+        ],
+        "properties": {
+          "imageProject": {
+            "description": "Image project debian-cloud.",
+            "const": "debian-cloud"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "imageFamily": {
+            "description": "Image family for debian-cloud.",
+            "enum": [
+              "debian-11",
+              "debian-12",
+              "debian-13"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "imageProject"
+        ],
+        "properties": {
+          "imageProject": {
+            "description": "Image project ubuntu-os-cloud.",
+            "const": "ubuntu-os-cloud"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "imageFamily": {
+            "description": "Image family for ubuntu-os-cloud.",
+            "enum": [
+              "ubuntu-2204-lts",
+              "ubuntu-2404-lts"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

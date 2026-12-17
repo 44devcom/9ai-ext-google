@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/workspace/project-bootstrap.schema.json",
+  "title": "Free-tier project bootstrap",
+  "description": "Desired project setup from free_tier/initialize.sh. Enables ten APIs, grants Cloud Build and default Compute service account roles, and ensures the staging bucket PROJECT_ID_cloudbuild. --skip-apis, --skip-iam, and --skip-bucket are invocation flags, not fields. Region defaults to us-central1 and is the staging bucket location.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "projectId",
+    "region",
+    "apis",
+    "bindings",
+    "stagingBucket"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for free-tier project bootstrap.",
+      "const": "gcp.workspace.projectBootstrap"
+    },
+    "projectId": {
+      "description": "Project being prepared.",
+      "$ref": "../common/defs.schema.json#/$defs/projectId"
+    },
+    "projectNumber": {
+      "description": "Project number used to form the Cloud Build and Compute service account emails.",
+      "type": "string",
+      "pattern": "^[0-9]{1,20}$"
+    },
+    "region": {
+      "description": "Staging bucket location. The script default is us-central1.",
+      "$ref": "../common/defs.schema.json#/$defs/region"
+    },
+    "apis": {
+      "description": "APIs enabled by initialize.sh. The ten services, each once.",
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "description": "One initialize.sh API.",
+        "enum": [
+          "cloudbuild.googleapis.com",
+          "compute.googleapis.com",
+          "storage.googleapis.com",
+          "logging.googleapis.com",
+          "artifactregistry.googleapis.com",
+          "secretmanager.googleapis.com",
+          "pubsub.googleapis.com",
+          "run.googleapis.com",
+          "cloudfunctions.googleapis.com",
+          "appengine.googleapis.com"
+        ]
+      }
+    },
+    "bindings": {
+      "description": "Project IAM bindings. Cloud Build service account gets cloudbuild.builds.builder and storage.admin. Default Compute service account gets storage.objectViewer, logging.logWriter, and artifactregistry.writer.",
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "description": "One project binding.",
+        "$ref": "../resource/iam-binding.schema.json"
+      }
+    },
+    "stagingBucket": {
+      "description": "Cloud Build staging bucket gs://PROJECT_ID_cloudbuild. Location equals region.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "location"
+      ],
+      "properties": {
+        "name": {
+          "description": "Bucket name PROJECT_ID_cloudbuild.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]_cloudbuild$"
+        },
+        "location": {
+          "description": "Bucket location. Same value as the bootstrap region.",
+          "$ref": "../common/defs.schema.json#/$defs/region"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.workspace.projectBootstrap",
+      "projectId": "example-project",
+      "projectNumber": "123456789012",
+      "region": "us-central1",
+      "apis": [
+        "cloudbuild.googleapis.com",
+        "compute.googleapis.com",
+        "storage.googleapis.com",
+        "logging.googleapis.com",
+        "artifactregistry.googleapis.com",
+        "secretmanager.googleapis.com",
+        "pubsub.googleapis.com",
+        "run.googleapis.com",
+        "cloudfunctions.googleapis.com",
+        "appengine.googleapis.com"
+      ],
+      "bindings": [
+        {
+          "kind": "gcp.iam.binding",
+          "scope": "project",
+          "member": "serviceAccount:123456789012@cloudbuild.gserviceaccount.com",
+          "role": "roles/cloudbuild.builds.builder",
+          "condition": "None"
+        },
+        {
+          "kind": "gcp.iam.binding",
+          "scope": "project",
+          "member": "serviceAccount:123456789012@cloudbuild.gserviceaccount.com",
+          "role": "roles/storage.admin",
+          "condition": "None"
+        },
+        {
+          "kind": "gcp.iam.binding",
+          "scope": "project",
+          "member": "serviceAccount:123456789012-compute@developer.gserviceaccount.com",
+          "role": "roles/storage.objectViewer",
+          "condition": "None"
+        },
+        {
+          "kind": "gcp.iam.binding",
+          "scope": "project",
+          "member": "serviceAccount:123456789012-compute@developer.gserviceaccount.com",
+          "role": "roles/logging.logWriter",
+          "condition": "None"
+        },
+        {
+          "kind": "gcp.iam.binding",
+          "scope": "project",
+          "member": "serviceAccount:123456789012-compute@developer.gserviceaccount.com",
+          "role": "roles/artifactregistry.writer",
+          "condition": "None"
+        }
+      ],
+      "stagingBucket": {
+        "name": "example-project_cloudbuild",
+        "location": "us-central1"
+      }
+    }
+  ]
+}

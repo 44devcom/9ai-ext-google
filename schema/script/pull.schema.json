@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/pull.schema.json",
+  "title": "pull.sh",
+  "description": "console/scripts/img/pull.sh pulls an image with the host Docker daemon. Named flag is --configure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "arguments"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for docker pull.",
+      "const": "gcp.script.pull"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/scripts/img/pull.sh"
+    },
+    "arguments": {
+      "description": "Image to pull. Exactly one.",
+      "type": "array",
+      "items": {
+        "description": "Image reference, such as europe-west1-docker.pkg.dev/PROJECT/REPO/IMAGE:tag.",
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configure": {
+          "description": "Flag --configure. Run configure-docker.sh for the image host before pull.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.pull",
+      "path": "console/scripts/img/pull.sh",
+      "arguments": [
+        "europe-west1-docker.pkg.dev/example-project/repo/app:tag"
+      ],
+      "options": {
+        "configure": true
+      }
+    }
+  ]
+}

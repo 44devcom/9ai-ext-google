@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/resource/pubsub-topic.schema.json",
+  "title": "Pub/Sub topic",
+  "description": "Pub/Sub topic created by free_tier/pubsub.sh. Always Free covers 10 GiB of messages per month, account-wide. The script does not publish messages. An optional pull subscription is a separate object.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "name"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Object kind for a Pub/Sub topic.",
+      "const": "gcp.pubsub.topic"
+    },
+    "name": {
+      "description": "Topic name.",
+      "$ref": "../common/defs.schema.json#/$defs/resourceName"
+    },
+    "subscription": {
+      "description": "Optional pull subscription on this topic.",
+      "$ref": "pubsub-subscription.schema.json"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.pubsub.topic",
+      "name": "events",
+      "subscription": {
+        "kind": "gcp.pubsub.subscription",
+        "name": "events-pull",
+        "topic": "events",
+        "delivery": "pull"
+      }
+    }
+  ]
+}

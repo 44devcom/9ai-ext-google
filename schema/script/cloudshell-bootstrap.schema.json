@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/cloudshell-bootstrap.schema.json",
+  "title": "cloudshell-bootstrap.sh",
+  "description": "gce/cloudshell-bootstrap.sh runs iam.sh ensure-owner-sa and forwards its flags. There is no separate command. Options match ensure-owner-sa.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the non-interactive owner bootstrap.",
+      "const": "gcp.script.cloudshellBootstrap"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "gce/cloudshell-bootstrap.sh"
+    },
+    "options": {
+      "description": "Flags forwarded to iam.sh ensure-owner-sa.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "saId": {
+          "description": "Flag --sa-id. Service account id, the local part before @. Default nineai-remote-owner.",
+          "type": "string",
+          "minLength": 1,
+          "default": "nineai-remote-owner"
+        },
+        "displayName": {
+          "description": "Flag --display-name. Display name used when ensure-owner-sa creates the account. Default 9ai remote owner.",
+          "type": "string",
+          "minLength": 1,
+          "default": "9ai remote owner"
+        },
+        "keyOut": {
+          "description": "Flag --key-out. Path for a new key JSON. Default ./nineai-remote-owner.key.json. The file is not stored in this catalog.",
+          "type": "string",
+          "minLength": 1,
+          "default": "./nineai-remote-owner.key.json"
+        },
+        "noKey": {
+          "description": "Flag --no-key. Do not create or write a key file.",
+          "type": "boolean"
+        },
+        "project": {
+          "description": "Flag --project. GCP project id. When unset, iam.sh uses the environment, gcloud config, or the first ACTIVE project.",
+          "$ref": "../common/defs.schema.json#/$defs/projectId"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.cloudshellBootstrap",
+      "path": "gce/cloudshell-bootstrap.sh",
+      "options": {
+        "saId": "nineai-remote-owner",
+        "noKey": true,
+        "project": "example-project"
+      }
+    }
+  ]
+}

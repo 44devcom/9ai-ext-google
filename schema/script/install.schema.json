@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/install.schema.json",
+  "title": "install.sh",
+  "description": "Host and image installer console/scripts/install.sh. No flags. Exits without apt when gcloud and python3 are already on PATH. Otherwise installs google-cloud-cli on Debian or Ubuntu.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the gcloud host installer.",
+      "const": "gcp.script.install"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/scripts/install.sh"
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.install",
+      "path": "console/scripts/install.sh"
+    }
+  ]
+}

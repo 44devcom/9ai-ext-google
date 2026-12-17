@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/cloudshell-ready.schema.json",
+  "title": "cloudshell-ready.sh",
+  "description": "gce/cloudshell-ready.sh opens the tutorial and runs owner bootstrap. No flags. The only input is environment LAUNCH_TUTORIAL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the Cloud Shell folderOpen entry.",
+      "const": "gcp.script.cloudshellReady"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "gce/cloudshell-ready.sh"
+    },
+    "options": {
+      "description": "Environment inputs.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "launchTutorial": {
+          "description": "Environment LAUNCH_TUTORIAL. Default 1. Any other value skips opening the tutorial.",
+          "type": "string",
+          "minLength": 1,
+          "default": "1"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.cloudshellReady",
+      "path": "gce/cloudshell-ready.sh",
+      "options": {
+        "launchTutorial": "1"
+      }
+    }
+  ]
+}

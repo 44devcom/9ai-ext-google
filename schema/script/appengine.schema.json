@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ext.google.44dev/schema/script/appengine.schema.json",
+  "title": "appengine.sh",
+  "description": "console/free_tier/appengine.sh targets App Engine Standard. command is create or deploy. create requires --region. deploy takes an app.yaml path, default app.yaml. The flexible environment is refused. Other flags are passed through and are not fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "path",
+    "command"
+  ],
+  "properties": {
+    "kind": {
+      "description": "Script kind for the free_tier App Engine command.",
+      "const": "gcp.script.appEngine"
+    },
+    "path": {
+      "description": "Repo-relative path. Renaming it is a breaking change.",
+      "const": "console/free_tier/appengine.sh"
+    },
+    "command": {
+      "description": "Subcommand.",
+      "enum": [
+        "create",
+        "deploy"
+      ]
+    },
+    "options": {
+      "description": "Named flags and the deploy yaml path.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "region": {
+          "description": "Flag --region. Required when command is create. Not restricted to a region list.",
+          "$ref": "../common/defs.schema.json#/$defs/region"
+        },
+        "appYaml": {
+          "description": "Positional APP_YAML for deploy. Default app.yaml. A repo path is rewritten to /workspace.",
+          "type": "string",
+          "minLength": 1,
+          "default": "app.yaml"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "gcp.script.appEngine",
+      "path": "console/free_tier/appengine.sh",
+      "command": "create",
+      "options": {
+        "region": "us-central1"
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "Subcommand create.",
+            "const": "create"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "description": "create requires --region.",
+            "required": [
+              "region"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
