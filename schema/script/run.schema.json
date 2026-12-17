@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ext.google.44dev/schema/script/run.schema.json",
   "title": "run.sh",
-  "description": "Host entry console/run.sh. Runs arguments inside image hahu-gcp-console:local (override with GCP_CONSOLE_IMAGE). No flags. Empty arguments run bash. Credentials are gcp.workspace.console, not fields here.",
+  "description": "Host entry console/run.sh. Runs arguments inside image hahu-gcp-console:local (override with GCP_CONSOLE_IMAGE). Named flags override GCP_CONSOLE_IMAGE, GCP_CREDENTIALS_FILE, GCP_PROJECT, and the repo-root mount. Empty arguments run bash. Service account JSON bytes stay on gcp.workspace.console. --credentials-file is the path only.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,6 +27,34 @@
         "minLength": 1
       },
       "minItems": 1
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "description": "Flag --image. Console image. Wins over GCP_CONSOLE_IMAGE. Default is hahu-gcp-console:local.",
+          "type": "string",
+          "minLength": 1,
+          "default": "hahu-gcp-console:local"
+        },
+        "credentialsFile": {
+          "description": "Flag --credentials-file. Service account JSON path. Wins over GCP_CREDENTIALS_FILE and, when set, over GCP_CREDENTIALS_JSON.",
+          "type": "string",
+          "minLength": 1
+        },
+        "project": {
+          "description": "Flag --project. GCP project id passed into the container. Wins over GCP_PROJECT.",
+          "type": "string",
+          "minLength": 1
+        },
+        "workspace": {
+          "description": "Flag --workspace. Host directory mounted at /ext-google. Wins over the repo-root mount.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   },
   "examples": [
@@ -38,6 +66,17 @@
         "auth",
         "list"
       ]
+    },
+  
+    {
+      "kind": "gcp.script.run",
+      "path": "console/run.sh",
+      "arguments": ["gcloud", "auth", "list"],
+      "options": {
+        "image": "hahu-gcp-console:local",
+        "credentialsFile": "/opt/alt/sa.json",
+        "workspace": "/opt/alt/repo"
+      }
     }
   ]
 }

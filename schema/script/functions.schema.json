@@ -35,6 +35,33 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "lib": {
+          "description": "Flag --lib. In-unit helper to source. Default is console/scripts/img/_common.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/img/_common.sh"
+        },
+        "composeFile": {
+          "description": "Flag --compose-file. Compose file passed to docker compose. Default is console/docker-compose.yml.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/docker-compose.yml"
+        },
+        "credentialsFile": {
+          "description": "Flag --credentials-file. Service account JSON read after GCP_CREDENTIALS_JSON and before console/.env. Default is the repo gcp.json.",
+          "type": "string",
+          "minLength": 1
+        },
+        "exportScript": {
+          "description": "Flag --export-script. Script that prints the GCP_CREDENTIALS_JSON export. Default is console/scripts/export.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/scripts/export.sh"
+        },
+        "dryRun": {
+          "description": "Flag --dry-run. Print planned commands and do not call docker or gcloud.",
+          "type": "boolean"
+        },
         "runtime": {
           "description": "Flag --runtime. Language runtime, such as python312.",
           "type": "string",
@@ -73,6 +100,15 @@
         "triggerHttp": true,
         "source": ".",
         "region": "us-east1"
+      }
+    },
+  
+    {
+      "kind": "gcp.script.functions",
+      "path": "console/free_tier/functions.sh",
+      "arguments": ["hello"],
+      "options": {
+        "lib": "/opt/alt/_common.sh"
       }
     }
   ]

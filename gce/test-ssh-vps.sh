@@ -146,6 +146,30 @@ log2=$(cat "$GCLOUD_LOG")
 assert_contains "extra fw join" "$log2" "tcp:9418"
 assert_contains "extra fw ovpn" "$log2" "udp:1194"
 
+echo "== injected paths"
+echo 'echo LIB_STUB_SOURCED' > "$tmpdir/lib.sh"
+lib_out="$(bash "$SSH_VPS" --lib "$tmpdir/lib.sh" lab1 --dry-run 2>&1)"
+assert_contains "lib stub sourced" "$lib_out" "LIB_STUB_SOURCED"
+assert_contains "lib dry-run still plans" "$lib_out" "lab1-network"
+assert_contains "help names --lib" "$help_out" "--lib"
+assert_contains "help names --console-run" "$help_out" "--console-run"
+
+cat > "$tmpdir/console-run" << 'EOF'
+#!/bin/bash
+printf '%s\n' "$*"
+EOF
+chmod 755 "$tmpdir/console-run"
+clean="$(mktemp -d)"
+ln -s "$(command -v dirname)" "$clean/dirname"
+bash_bin="$(command -v bash)"
+console_out="$(
+  PATH="$clean" /usr/bin/env -u EXT_GOOGLE_IN_CONSOLE \
+    "$bash_bin" "$SSH_VPS" --console-run "$tmpdir/console-run" lab1
+)"
+assert_contains "console-run selected" "$console_out" "/ext-google/gce/ssh-vps.sh"
+assert_contains "console-run keeps the name" "$console_out" "lab1"
+rm -rf "$clean"
+
 echo "== fake gcloud delete"
 : > "$GCLOUD_LOG"
 PATH="${PATH_DIR}:$PATH" bash "$SSH_VPS" vpnbox1 --delete >/dev/null

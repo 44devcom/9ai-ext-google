@@ -33,6 +33,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "dryRun": {
+          "description": "Flag --dry-run. Print planned gcloud commands and do not call gcloud.",
+          "type": "boolean"
+        },
         "saId": {
           "description": "Flag --sa-id. Service account id, the local part before @. Default nineai-remote-owner.",
           "type": "string",
@@ -73,6 +77,16 @@
         "keyOut": "./nineai-remote-owner.key.json",
         "noKey": false,
         "project": "example-project"
+      }
+    },
+  
+    {
+      "kind": "gcp.script.iam",
+      "path": "gce/iam.sh",
+      "command": "ensure-owner-sa",
+      "options": {
+        "project": "example-project",
+        "dryRun": true
       }
     }
   ],

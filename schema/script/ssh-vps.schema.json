@@ -34,6 +34,18 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "lib": {
+          "description": "Flag --lib. Library sourced before gcloud calls. Default is gce/lib.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "gce/lib.sh"
+        },
+        "consoleRun": {
+          "description": "Flag --console-run. console/run.sh used when gcloud is absent. Default is console/run.sh.",
+          "type": "string",
+          "minLength": 1,
+          "default": "console/run.sh"
+        },
         "zone": {
           "description": "Flag --zone. Default europe-west1-b or CLOUDSDK_COMPUTE_ZONE.",
           "$ref": "../common/defs.schema.json#/$defs/zone",
@@ -101,6 +113,15 @@
         "extraPorts": "tcp:9418,udp:1194",
         "dryRun": true,
         "delete": false
+      }
+    },
+  
+    {
+      "kind": "gcp.script.sshVps",
+      "path": "gce/ssh-vps.sh",
+      "arguments": ["vpnbox1"],
+      "options": {
+        "lib": "/opt/alt/lib.sh"
       }
     }
   ]

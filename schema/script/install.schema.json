@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ext.google.44dev/schema/script/install.schema.json",
   "title": "install.sh",
-  "description": "Host and image installer console/scripts/install.sh. No flags. Exits without apt when gcloud and python3 are already on PATH. Otherwise installs google-cloud-cli on Debian or Ubuntu.",
+  "description": "Host and image installer console/scripts/install.sh. --dry-run prints the apt commands and does not run them. Exits without apt when gcloud and python3 are already on PATH. Otherwise installs google-cloud-cli on Debian or Ubuntu.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,12 +17,31 @@
     "path": {
       "description": "Repo-relative path. Renaming it is a breaking change.",
       "const": "console/scripts/install.sh"
+    },
+    "options": {
+      "description": "Named flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dryRun": {
+          "description": "Flag --dry-run. Print the apt commands and do not run them.",
+          "type": "boolean"
+        }
+      }
     }
   },
   "examples": [
     {
       "kind": "gcp.script.install",
       "path": "console/scripts/install.sh"
+    },
+  
+    {
+      "kind": "gcp.script.install",
+      "path": "console/scripts/install.sh",
+      "options": {
+        "dryRun": true
+      }
     }
   ]
 }

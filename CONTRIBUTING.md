@@ -8,3 +8,4 @@ in the folder it describes.
 | See the repo map | README.md |
 | Change this product | `.` |
 | Unit invariants | `.rules/` (else `.cursor/rules/`) |
+| Change an operator script | `.cursor/rules/scripts.mdc` |

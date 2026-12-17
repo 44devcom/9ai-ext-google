@@ -284,6 +284,56 @@ assert_eq "bootstrap failure exit status" "$boot_fail_status" "7"
 assert_contains "bootstrap failure asks to re-run ready" "$combined" "run: ./cloudshell-ready.sh"
 assert_not_contains "bootstrap failure is not a ready status" "$combined" "ready:"
 
+help_out="$(bash "$ROOT/cloudshell-ready.sh" --help)"
+assert_contains "ready help Examples" "$help_out" "Examples:"
+assert_contains "ready help bootstrap" "$help_out" "--bootstrap"
+boot_help="$(bash "$ROOT/cloudshell-bootstrap.sh" --help)"
+assert_contains "bootstrap help Examples" "$boot_help" "Examples:"
+assert_contains "bootstrap help iam" "$boot_help" "--iam"
+start_help="$(bash "$ROOT/cloudshell-start.sh" --help)"
+assert_contains "start help Examples" "$start_help" "Examples:"
+assert_contains "start help precedence" "$start_help" "flag, then the environment variable, then the default"
+
+injected="$tmpdir/injected-bootstrap.sh"
+cat > "$injected" << 'EOF'
+#!/bin/bash
+printf '%s\n' "injected-bootstrap $*" >> "${BOOT_LOG:?}"
+printf '%s\n' '{"type":"service_account"}' > ./nineai-remote-owner.key.json
+exit 0
+EOF
+chmod 755 "$injected"
+work="$(WITH_TUTORIAL=1 new_work)"
+combined="$(BOOT_MODE=key run_ready "$work" --bootstrap "$injected")" || {
+  echo "FAIL --bootstrap exits 0"
+  fail=1
+  combined=""
+}
+assert_contains "bootstrap flag selected" "$(cat "$BOOT_LOG")" "injected-bootstrap"
+assert_not_contains "PATH bootstrap not used" "$(cat "$BOOT_LOG")" "path-bootstrap"
+
+work="$(WITH_TUTORIAL=1 new_work)"
+: > "$CLOUD_LOG"
+: > "$BOOT_LOG"
+combined="$(
+  cd "$work"
+  env PATH="${stub_bin}:/usr/bin:/bin" \
+    CLOUD_LOG="$CLOUD_LOG" \
+    BOOT_LOG="$BOOT_LOG" \
+    GCLOUD_ACCOUNT=user@example.com \
+    BOOT_MODE=key \
+    LAUNCH_TUTORIAL=1 \
+    ./cloudshell-ready.sh --launch-tutorial 0
+)" || {
+  echo "FAIL --launch-tutorial 0 exits 0"
+  fail=1
+  combined=""
+}
+[[ ! -s "$CLOUD_LOG" ]] && echo "OK --launch-tutorial wins over LAUNCH_TUTORIAL" || {
+  echo "FAIL --launch-tutorial wins over LAUNCH_TUTORIAL"
+  fail=1
+}
+assert_contains "bootstrap still runs when flag skips tutorial" "$(cat "$BOOT_LOG")" "path-bootstrap"
+
 if [[ "$fail" -eq 0 ]]; then
   echo "All cloudshell-ready tests passed."
 else

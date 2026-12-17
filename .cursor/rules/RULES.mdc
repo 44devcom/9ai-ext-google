@@ -27,6 +27,16 @@ script only forwards is not.
 
 Advisory: script interface stays in the schema catalog; enforce via review.
 
+## GCP-004 — MUST inject in-unit script and data paths as flags
+
+When an operator script reads a file or runs another script in this unit,
+that path is a named flag. The default is the path used today. Precedence
+is the flag, then the existing environment variable, then the default.
+`--help` states the default. GCP-003 still applies: a flag in `usage()` is
+an optional schema property.
+
+Advisory: path injection stays on the script interface; enforce via review.
+
 ## DOC-001 — MUST NOT cross-link or cross-write outside this unit in corpus files
 
 Corpus files stay inside this unit.

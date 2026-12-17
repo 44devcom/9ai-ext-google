@@ -1,0 +1,23 @@
+---
+description: Operator scripts inject in-unit paths and stay usable by agents
+globs:
+  - "**/*.sh"
+  - "schema/script/**/*.json"
+alwaysApply: false
+---
+
+# Operator scripts
+
+GCP-004 in `.cursor/rules/RULES.mdc`: when an operator script reads a file or runs another script in this unit, that path is a named flag. The default is the path used today. Precedence is the flag, then the existing environment variable, then the default. `--help` states the default. A flag in `usage()` is an optional property on the matching `schema/script/` file (GCP-003).
+
+Before editing an operator `*.sh`, read `.cursor/skills/cli-for-agents/SKILL.md`.
+
+- Choose a sourced file with an argv pre-scan before `source`. Parse other flags in the existing loop. Reject unknown flags unless the script already forwards them to gcloud.
+- `--help` includes Examples and exits 0.
+- A missing input exits with one correct invocation.
+- Mutating commands accept `--dry-run` and do not call apt, docker, or gcloud.
+- Dialog is the TTY fallback. `--list` or the child script is the agent path.
+
+Good: `menu.sh --list`
+
+Bad: `menu.sh` when there is no TTY (dialog, or an error with no invocation).

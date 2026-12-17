@@ -4,27 +4,75 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  export.sh                 Read JSON from stdin (paste, then Enter)
-  export.sh KEY.json        Read JSON from a service account key file
-  export.sh --help            Show this help
+  export.sh                      Read JSON from stdin (paste, then Enter)
+  export.sh KEY.json             Read JSON from a service account key file
+  export.sh --file KEY.json      Same path as the positional argument
+  export.sh --help               Show this help
 
 Prints a shell export line for GCP_CREDENTIALS_JSON to stdout.
-Does not write any files. Load it with:
+Does not write any files. --file and the positional path name the same input.
+Load it with:
 
   eval "$(./scripts/export.sh path/to/key.json)"
+
+Examples:
+  export.sh --file path/to/key.json
+  export.sh path/to/key.json
+  eval "$(export.sh --file path/to/key.json)"
 EOF
 }
 
-if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-  usage
-  exit 0
-fi
-
-if [[ $# -gt 1 ]]; then
-  echo "error: too many arguments" >&2
-  usage >&2
-  exit 1
-fi
+FILE=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --help|-h)
+      usage
+      exit 0
+      ;;
+    --file)
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "error: --file requires a path" >&2
+        echo "  export.sh --file path/to/key.json" >&2
+        exit 1
+      fi
+      if [[ -n "$FILE" ]]; then
+        echo "error: too many arguments" >&2
+        usage >&2
+        exit 1
+      fi
+      FILE="$2"
+      shift 2
+      ;;
+    --file=*)
+      if [[ -n "$FILE" ]]; then
+        echo "error: too many arguments" >&2
+        usage >&2
+        exit 1
+      fi
+      FILE="${1#*=}"
+      if [[ -z "$FILE" ]]; then
+        echo "error: --file requires a path" >&2
+        echo "  export.sh --file path/to/key.json" >&2
+        exit 1
+      fi
+      shift
+      ;;
+    -*)
+      echo "error: unknown option: $1" >&2
+      echo "  export.sh --file path/to/key.json" >&2
+      exit 1
+      ;;
+    *)
+      if [[ -n "$FILE" ]]; then
+        echo "error: too many arguments" >&2
+        usage >&2
+        exit 1
+      fi
+      FILE="$1"
+      shift
+      ;;
+  esac
+done
 
 read_pasted_json() {
   local line input=""
@@ -39,16 +87,18 @@ read_pasted_json() {
   printf '%s' "$input"
 }
 
-if [[ $# -eq 1 ]]; then
-  if [[ ! -f "$1" ]]; then
-    echo "error: file not found: $1" >&2
+if [[ -n "$FILE" ]]; then
+  if [[ ! -f "$FILE" ]]; then
+    echo "error: file not found: $FILE" >&2
+    echo "  export.sh --file path/to/key.json" >&2
     exit 1
   fi
-  if [[ ! -r "$1" ]]; then
-    echo "error: file is not readable: $1" >&2
+  if [[ ! -r "$FILE" ]]; then
+    echo "error: file is not readable: $FILE" >&2
+    echo "  export.sh --file path/to/key.json" >&2
     exit 1
   fi
-  INPUT="$(cat "$1")"
+  INPUT="$(cat "$FILE")"
 else
   INPUT="$(read_pasted_json)"
 fi

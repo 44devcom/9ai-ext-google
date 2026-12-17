@@ -2,8 +2,45 @@
 # One-time (idempotent) project setup for free_tier scripts.
 set -euo pipefail
 
+_lib_default="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../scripts/img/_common.sh"
+_lib="$_lib_default"
+_pick=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --lib)
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "error: --lib requires a path" >&2
+        echo "  --lib console/scripts/img/_common.sh" >&2
+        exit 1
+      fi
+      _lib="$2"
+      shift 2
+      ;;
+    --lib=*)
+      _lib="${1#*=}"
+      if [[ -z "$_lib" ]]; then
+        echo "error: --lib requires a path" >&2
+        echo "  --lib console/scripts/img/_common.sh" >&2
+        exit 1
+      fi
+      shift
+      ;;
+    *)
+      _pick+=("$1")
+      shift
+      ;;
+  esac
+done
+# shellcheck disable=SC1090
 # shellcheck source=../scripts/img/_common.sh
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../scripts/img/_common.sh"
+source "$_lib"
+consume_injected_flags "${_pick[@]+"${_pick[@]}"}"
+if [[ ${#INJECTED_ARGS[@]} -gt 0 ]]; then
+  set -- "${INJECTED_ARGS[@]}"
+else
+  set --
+fi
+unset _lib _lib_default _pick
 
 DEFAULT_REGION="us-central1"
 
@@ -60,7 +97,13 @@ Sets:
   IAM on PROJECT_NUMBER-compute@developer.gserviceaccount.com:
     storage.objectViewer, logging.logWriter, artifactregistry.writer
   Staging bucket: gs://PROJECT_ID_cloudbuild (if missing)
+
+Examples:
+  initialize.sh --region us-central1
+  initialize.sh --dry-run
+  initialize.sh --lib console/scripts/img/_common.sh
 EOF
+  common_flag_help
 }
 
 REGION="$DEFAULT_REGION"
@@ -147,6 +190,25 @@ bind_iam() {
     --quiet
 }
 
+if [[ "${DRY_RUN:-0}" == 1 ]]; then
+  project="${GCP_PROJECT:-PROJECT}"
+  bucket="${project}_cloudbuild"
+  if [[ "$SKIP_APIS" -eq 0 ]]; then
+    echo "docker compose -f ${COMPOSE_FILE} run --rm gcp gcloud services enable ${APIS[*]} --project=${project}"
+  fi
+  if [[ "$SKIP_IAM" -eq 0 ]]; then
+    echo "docker compose -f ${COMPOSE_FILE} run --rm gcp gcloud projects add-iam-policy-binding ${project} --role=roles/cloudbuild.builds.builder"
+  fi
+  if [[ "$SKIP_BUCKET" -eq 0 ]]; then
+    echo "docker compose -f ${COMPOSE_FILE} run --rm gcp gsutil mb -p ${project} -l ${REGION} gs://${bucket}"
+  fi
+  echo "project: ${project}"
+  echo "project_number: PROJECT_NUMBER"
+  echo "bucket: gs://${bucket}"
+  echo "next: console/free_tier/storage.sh BUCKET --location=${REGION}"
+  exit 0
+fi
+
 ensure_credentials
 PROJECT="$(project_id)"
 if [[ -z "$PROJECT" ]]; then
@@ -188,8 +250,8 @@ else
   echo "skipping IAM bindings"
 fi
 
+BUCKET="${PROJECT}_cloudbuild"
 if [[ "$SKIP_BUCKET" -eq 0 ]]; then
-  BUCKET="${PROJECT}_cloudbuild"
   echo "checking staging bucket gs://${BUCKET}..."
   if run_gcp gsutil ls -b "gs://${BUCKET}" >/dev/null 2>&1; then
     echo "bucket: gs://${BUCKET} exists"
@@ -201,21 +263,5 @@ else
   echo "skipping staging bucket"
 fi
 
-cat <<EOF
-
-done.
-
-Next:
-  free_tier/menu.sh             # dialog menu of the scripts below
-  free_tier/compute.sh          # e2-micro VM (Always Free US regions)
-  free_tier/cloudbuild.sh ...   # Cloud Build submit (e2-standard-2)
-  free_tier/storage.sh BUCKET   # Standard bucket, 5 GB Always Free (us-central1, us-east1, us-west1)
-  free_tier/secrets.sh SECRET   # Secret Manager secret (6 active versions)
-  free_tier/pubsub.sh TOPIC     # Pub/Sub topic (10 GiB of messages)
-  free_tier/cloudrun.sh SERVICE # Cloud Run service, request-based billing
-  free_tier/functions.sh NAME   # Cloud Run functions, 1st gen
-  free_tier/appengine.sh        # App Engine Standard create/deploy
-  car24/scripts/cloudbuild-test.sh api
-
-Cloud Build configs use logging: LEGACY and DOCKER_BUILDKIT=1 (see car24/cloudbuild*.yaml).
-EOF
+echo "bucket: gs://${BUCKET}"
+echo "next: console/free_tier/storage.sh BUCKET --location=${REGION}"

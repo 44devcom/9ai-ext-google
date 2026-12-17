@@ -7,8 +7,62 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIB="${ROOT}/lib.sh"
+CONSOLE_RUN="${ROOT}/../console/run.sh"
+_pick=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --lib)
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "error: --lib requires a path" >&2
+        echo "  ./ssh-vps.sh vpnbox1 --lib gce/lib.sh" >&2
+        exit 1
+      fi
+      LIB="$2"
+      shift 2
+      ;;
+    --lib=*)
+      LIB="${1#*=}"
+      if [[ -z "$LIB" ]]; then
+        echo "error: --lib requires a path" >&2
+        echo "  ./ssh-vps.sh vpnbox1 --lib gce/lib.sh" >&2
+        exit 1
+      fi
+      shift
+      ;;
+    --console-run)
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "error: --console-run requires a path" >&2
+        echo "  ./ssh-vps.sh vpnbox1 --console-run console/run.sh" >&2
+        exit 1
+      fi
+      CONSOLE_RUN="$2"
+      shift 2
+      ;;
+    --console-run=*)
+      CONSOLE_RUN="${1#*=}"
+      if [[ -z "$CONSOLE_RUN" ]]; then
+        echo "error: --console-run requires a path" >&2
+        echo "  ./ssh-vps.sh vpnbox1 --console-run console/run.sh" >&2
+        exit 1
+      fi
+      shift
+      ;;
+    *)
+      _pick+=("$1")
+      shift
+      ;;
+  esac
+done
+if [[ ${#_pick[@]} -gt 0 ]]; then
+  set -- "${_pick[@]}"
+else
+  set --
+fi
+unset _pick
+# shellcheck disable=SC1090
 # shellcheck source=lib.sh
-. "${ROOT}/lib.sh"
+. "$LIB"
 
 _wants_local() {
   [[ $# -eq 0 ]] && return 0
@@ -37,7 +91,7 @@ if ! command -v gcloud >/dev/null 2>&1 && [[ "${EXT_GOOGLE_IN_CONSOLE:-}" != 1 ]
     fi
     rewritten+=("$a")
   done
-  exec "${ROOT}/../console/run.sh" /ext-google/gce/ssh-vps.sh "${rewritten[@]+"${rewritten[@]}"}"
+  exec "$CONSOLE_RUN" /ext-google/gce/ssh-vps.sh "${rewritten[@]+"${rewritten[@]}"}"
 fi
 
 NAME=""
@@ -73,12 +127,15 @@ Options:
   --extra-ports LIST       Comma-separated allow specs, e.g. tcp:9418,udp:1194
   --dry-run                Print steps; do not call gcloud
   --delete                 Tear down instance, firewalls, address, network
+  --lib PATH               Shared library (default: gce/lib.sh)
+  --console-run PATH       Console runner when gcloud is absent (default: console/run.sh)
   -h, --help
 
 Examples:
   ./ssh-vps.sh vpnbox1
   ./ssh-vps.sh vpnbox1 --extra-ports tcp:9418,udp:1194
   ./ssh-vps.sh vpnbox1 --dry-run
+  ./ssh-vps.sh vpnbox1 --lib gce/lib.sh --console-run console/run.sh --dry-run
   ./ssh-vps.sh vpnbox1 --delete
 EOF
 }

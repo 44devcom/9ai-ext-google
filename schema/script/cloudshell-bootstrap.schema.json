@@ -23,6 +23,16 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "iam": {
+          "description": "Flag --iam. iam.sh to run. Default is ./iam.sh. Remaining flags are forwarded to ensure-owner-sa.",
+          "type": "string",
+          "minLength": 1,
+          "default": "./iam.sh"
+        },
+        "dryRun": {
+          "description": "Flag --dry-run. Forwarded to iam.sh. Prints planned gcloud commands and does not call gcloud.",
+          "type": "boolean"
+        },
         "saId": {
           "description": "Flag --sa-id. Service account id, the local part before @. Default nineai-remote-owner.",
           "type": "string",
@@ -60,6 +70,14 @@
         "saId": "nineai-remote-owner",
         "noKey": true,
         "project": "example-project"
+      }
+    },
+  
+    {
+      "kind": "gcp.script.cloudshellBootstrap",
+      "path": "gce/cloudshell-bootstrap.sh",
+      "options": {
+        "iam": "/opt/alt/iam.sh"
       }
     }
   ]
