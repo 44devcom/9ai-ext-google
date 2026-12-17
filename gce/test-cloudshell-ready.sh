@@ -167,6 +167,28 @@ assert_not_contains "Cloud Shell status is not the stderr hint" "$combined" "rea
   fail=1
 }
 
+# A key file wins over CLOUD_SHELL. The session message is only for no key file.
+work="$(WITH_TUTORIAL=1 new_work)"
+combined="$(CLOUD_SHELL=true BOOT_MODE=key run_ready "$work" 2>&1)" || {
+  echo "FAIL ready exits 0 when Cloud Shell has a key file"
+  fail=1
+  combined=""
+}
+assert_contains "key file wins over Cloud Shell status" "$combined" "ready: key file ./nineai-remote-owner.key.json"
+assert_not_contains "key file is not described as session impersonation" "$combined" "ready: this session impersonates the owner service account"
+
+# CLOUD_SHELL must be exactly true. Other values keep the stderr hint.
+for cloud_shell_value in 1 TRUE false "true "; do
+  work="$(WITH_TUTORIAL=1 new_work)"
+  combined="$(CLOUD_SHELL="$cloud_shell_value" BOOT_MODE=impersonate run_ready "$work" 2>&1)" || {
+    echo "FAIL ready exits 0 when CLOUD_SHELL=$(printf %q "$cloud_shell_value")"
+    fail=1
+    combined=""
+  }
+  assert_contains "CLOUD_SHELL=$(printf %q "$cloud_shell_value") keeps stderr hint" "$combined" "ready: impersonation commands are on stderr"
+  assert_not_contains "CLOUD_SHELL=$(printf %q "$cloud_shell_value") does not claim session impersonation" "$combined" "ready: this session impersonates the owner service account"
+done
+
 # No account: print gcloud auth login only; do not start bootstrap.
 work="$(WITH_TUTORIAL=1 new_work)"
 set +e

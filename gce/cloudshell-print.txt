@@ -3,7 +3,7 @@
 cloudshell-ready.sh runs when this workspace opens. It opens tutorial.md,
 then writes ./nineai-remote-owner.key.json when org policy allows keys
 (JSON also in the terminal); otherwise impersonation commands on stderr.
-Cloud Shell applies auth/impersonate_service_account for this session.
+When keys are blocked, Cloud Shell applies auth/impersonate_service_account for this session.
 Do not commit keys.
 
 If that panel is empty:  ./cloudshell-ready.sh

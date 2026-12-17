@@ -75,10 +75,11 @@ grant_impersonation_for_active_principal() {
   fi
   member=$(iam_member_for_account "$acct")
   echo "granting roles/iam.serviceAccountTokenCreator to ${member} on ${email}" >&2
+  # Called from a command substitution, which disables errexit inside this function.
   gcloud iam service-accounts add-iam-policy-binding "$email" \
     --member="$member" \
     --role="roles/iam.serviceAccountTokenCreator" \
-    --quiet >/dev/null
+    --quiet >/dev/null || return 1
   printf '%s\n' "$acct"
 }
 
@@ -231,9 +232,10 @@ cmd_ensure_owner_sa() {
       blocked)
         principal=""
         if principal=$(grant_impersonation_for_active_principal "$email"); then
-          if [[ "${CLOUD_SHELL:-}" == true ]]; then
-            gcloud config set auth/impersonate_service_account "$email" --quiet
-            echo "impersonation_set=${email}" >&2
+          if [[ "${CLOUD_SHELL:-}" == "true" ]]; then
+            if gcloud config set auth/impersonate_service_account "$email" --quiet; then
+              echo "impersonation_set=${email}" >&2
+            fi
           fi
         fi
         print_impersonation_instructions "$project" "$email" "$principal"
