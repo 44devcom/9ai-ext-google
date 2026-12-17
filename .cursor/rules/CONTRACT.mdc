@@ -8,7 +8,7 @@ plus that script), plus host Docker Artifact Registry
 helper scripts under `console/scripts/`, plus idempotent GCE ensure/delete
 helpers under `gce/lib.sh` for Cloud Shell / operator deploy scripts, plus
 `gce/iam.sh` to create/reuse a project Owner service account and key (or
-impersonation instructions when org policy blocks keys) for remote management,
+impersonation instructions when org policy blocks keys; Cloud Shell also sets session impersonation) for remote management,
 plus Cloud Shell surfaces `gce/tutorial.md`,
 `gce/cloudshell-ready.sh`, `gce/cloudshell-bootstrap.sh`, and
 `gce/cloudshell-print.txt`, plus a descriptive JSON Schema catalog under

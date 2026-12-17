@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
+unset CLOUD_SHELL
 
 assert_contains() {
   local msg="$1" hay="$2" needle="$3"
@@ -118,6 +119,7 @@ run_ready() {
       GCLOUD_ACCOUNT="${GCLOUD_ACCOUNT:-user@example.com}" \
       CLOUD_FAIL="${CLOUD_FAIL:-}" \
       BOOT_MODE="${BOOT_MODE:-key}" \
+      CLOUD_SHELL="${CLOUD_SHELL:-}" \
       ./cloudshell-ready.sh "$@"
   )
 }
@@ -148,6 +150,20 @@ combined="$(BOOT_MODE=impersonate run_ready "$work" 2>&1)" || {
 assert_contains "status points at stderr impersonation" "$combined" "ready: impersonation commands are on stderr"
 [[ ! -f "$work/nineai-remote-owner.key.json" ]] && echo "OK no key file on impersonation" || {
   echo "FAIL no key file on impersonation"
+  fail=1
+}
+
+# Cloud Shell: no key file, status says this session impersonates the owner SA.
+work="$(WITH_TUTORIAL=1 new_work)"
+combined="$(CLOUD_SHELL=true BOOT_MODE=impersonate run_ready "$work" 2>&1)" || {
+  echo "FAIL ready exits 0 when Cloud Shell impersonates"
+  fail=1
+  combined=""
+}
+assert_contains "Cloud Shell status names session impersonation" "$combined" "ready: this session impersonates the owner service account"
+assert_not_contains "Cloud Shell status is not the stderr hint" "$combined" "ready: impersonation commands are on stderr"
+[[ ! -f "$work/nineai-remote-owner.key.json" ]] && echo "OK no key file when Cloud Shell impersonates" || {
+  echo "FAIL no key file when Cloud Shell impersonates"
   fail=1
 }
 

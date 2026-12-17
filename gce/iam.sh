@@ -40,6 +40,7 @@ IAM (typically your user Owner). When org policy allows keys, the JSON is for
 remote automation — do not commit it. When keys are blocked
 (constraints/iam.disableServiceAccountKeyCreation), ensure-owner-sa grants
 TokenCreator to your active principal and prints impersonation commands.
+In Cloud Shell it also sets auth/impersonate_service_account for this session.
 EOF
 }
 
@@ -229,7 +230,12 @@ cmd_ensure_owner_sa() {
     case "${WRITE_KEY_STATUS}" in
       blocked)
         principal=""
-        principal=$(grant_impersonation_for_active_principal "$email" || true)
+        if principal=$(grant_impersonation_for_active_principal "$email"); then
+          if [[ "${CLOUD_SHELL:-}" == true ]]; then
+            gcloud config set auth/impersonate_service_account "$email" --quiet
+            echo "impersonation_set=${email}" >&2
+          fi
+        fi
         print_impersonation_instructions "$project" "$email" "$principal"
         echo "remote_manage=impersonation" >&2
         ;;

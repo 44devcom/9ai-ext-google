@@ -40,13 +40,20 @@ assert_not_contains() {
 
 stub_bin="$tmpdir/bin"
 mkdir -p "$stub_bin"
+GCLOUD_CONFIG_LOG="$tmpdir/gcloud-config.log"
+: >"$GCLOUD_CONFIG_LOG"
+export GCLOUD_CONFIG_LOG
+unset CLOUD_SHELL
 
 cat >"$stub_bin/gcloud" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 case "${1:-}" in
   config)
-    [[ "${2:-}" == set && "${3:-}" == project ]] && exit 0
+    if [[ "${2:-}" == set ]]; then
+      printf '%s\n' "$*" >> "${GCLOUD_CONFIG_LOG:?}"
+      exit 0
+    fi
     ;;
   auth)
     if [[ "${2:-}" == list ]]; then
@@ -136,6 +143,22 @@ assert_not_contains "stdout has no key JSON" "$(
   cd "$ROOT" && ./iam.sh ensure-owner-sa --project stub-project --key-out "$key_out" 2>/dev/null || true
 )" '"type": "service_account"'
 [[ ! -f "$key_out" ]] && echo "OK key file not created when blocked" || { echo "FAIL key file created when blocked"; fail=1; }
+
+config_log="$(cat "$GCLOUD_CONFIG_LOG")"
+assert_contains "config log sets project" "$config_log" "set project"
+assert_not_contains "config log does not set impersonation without CLOUD_SHELL" "$config_log" "impersonate_service_account"
+assert_not_contains "stderr does not record impersonation_set without CLOUD_SHELL" "$combined" "impersonation_set="
+
+: >"$GCLOUD_CONFIG_LOG"
+cloud_combined=$(
+  export PATH="$stub_bin:$PATH" PROJECT=stub-project GOOGLE_APPLICATION_CREDENTIALS=
+  export CLOUD_SHELL=true
+  cd "$ROOT" && ./iam.sh ensure-owner-sa --project stub-project --key-out "$key_out" 2>&1
+)
+cloud_log="$(cat "$GCLOUD_CONFIG_LOG")"
+assert_contains "Cloud Shell sets impersonation" "$cloud_log" "config set auth/impersonate_service_account nineai-remote-owner@stub-project.iam.gserviceaccount.com"
+assert_contains "Cloud Shell prints impersonation_set" "$cloud_combined" "impersonation_set=nineai-remote-owner@stub-project.iam.gserviceaccount.com"
+assert_contains "Cloud Shell still prints impersonation commands" "$cloud_combined" "impersonate_service_account"
 
 if [[ "$fail" -eq 0 ]]; then
   echo "All iam tests passed."

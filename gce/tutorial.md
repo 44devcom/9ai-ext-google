@@ -32,7 +32,9 @@ The Owner SA and `roles/owner` binding are still created; bootstrap grants your
 active login `roles/iam.serviceAccountTokenCreator` on that SA and prints
 `gcloud config set auth/impersonate_service_account ...` on stderr.
 
-In Cloud Shell you can keep using your user login for `gcloud` in this session.
+In Cloud Shell, bootstrap runs that config set for this session, so later
+`gcloud` commands impersonate the Owner service account. Your user login
+remains the account that can mint those tokens.
 On another machine, run `gcloud auth login`, then follow the impersonation
 block from ready (or re-run `./cloudshell-ready.sh`).
 

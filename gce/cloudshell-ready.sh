@@ -79,6 +79,8 @@ if [[ "$no_key" == 1 ]]; then
   echo "ready: owner service account ensured" >&2
 elif [[ -f "$key_out" ]]; then
   echo "ready: key file ${key_out}" >&2
+elif [[ "${CLOUD_SHELL:-}" == true ]]; then
+  echo "ready: this session impersonates the owner service account" >&2
 else
   echo "ready: impersonation commands are on stderr" >&2
 fi
