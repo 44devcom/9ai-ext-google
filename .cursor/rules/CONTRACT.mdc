@@ -50,6 +50,10 @@ entry: it opens `tutorial.md`, then runs `gce/cloudshell-bootstrap.sh`.
 allowed. Removing or renaming a required property, a kind string, a script
 `path`, or a named option is a breaking change.
 
+`schema/catalog.schema.json` and `schema/openapi.yaml` are generated and are
+not a second contract. Kind strings and required properties stay the stable
+surface.
+
 ## Change policy
 Stable: everything above, except an optional property may be added to a schema
 without a breaking change. May change without notice: Dockerfile base tags,

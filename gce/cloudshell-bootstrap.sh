@@ -13,6 +13,7 @@ Usage:
 
 Run iam.sh ensure-owner-sa. Remaining arguments are forwarded.
 --dry-run is forwarded and is not run as a bootstrap flag.
+Forwarded flags: --project, --sa-id, --display-name, --key-out, --no-key, and --dry-run.
 
 Options:
   --iam PATH   iam.sh to run (default: ./iam.sh)

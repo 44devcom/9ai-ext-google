@@ -27,7 +27,7 @@ Examples:
   menu.sh
   menu.sh --list
   menu.sh --options ${ROOT}/menu_options.sh --list
-  ${ROOT}/storage.sh my-bucket --location=us-central1
+  \`${ROOT}/storage.sh my-bucket --location=us-central1\`
 EOF
 }
 

@@ -24,7 +24,7 @@ Options:
 Examples:
   ./cloudshell-ready.sh
   ./cloudshell-ready.sh --launch-tutorial 0
-  ./cloudshell-ready.sh --bootstrap ./cloudshell-bootstrap.sh --no-key
+  `./cloudshell-ready.sh --bootstrap ./cloudshell-bootstrap.sh --no-key`
 EOF
 }
 

@@ -1,0 +1,115 @@
+openapi: 3.1.0
+info:
+  title: GCP object catalog
+  version: "0"
+  description: Derived from the leaf JSON Schemas. No HTTP paths.
+components:
+  schemas:
+    Catalog:
+      $ref: catalog.schema.json
+    gcp.appengine.application:
+      $ref: resource/app-engine.schema.json
+    gcp.appengine.service:
+      $ref: resource/app-engine-service.schema.json
+    gcp.artifactregistry.host:
+      $ref: workspace/registry-host.schema.json
+    gcp.artifactregistry.image:
+      $ref: workspace/artifact-image.schema.json
+    gcp.cloudbuild.build:
+      $ref: resource/cloud-build.schema.json
+    gcp.compute.address:
+      $ref: resource/address.schema.json
+    gcp.compute.disk:
+      $ref: resource/disk.schema.json
+    gcp.compute.firewall:
+      $ref: resource/firewall.schema.json
+    gcp.compute.instance:
+      $ref: resource/instance.schema.json
+    gcp.compute.network:
+      $ref: resource/network.schema.json
+    gcp.functions.function:
+      $ref: resource/cloud-function.schema.json
+    gcp.iam.binding:
+      $ref: resource/iam-binding.schema.json
+    gcp.iam.serviceAccount:
+      $ref: resource/service-account.schema.json
+    gcp.iam.serviceAccountKey:
+      $ref: resource/service-account-key.schema.json
+    gcp.pubsub.subscription:
+      $ref: resource/pubsub-subscription.schema.json
+    gcp.pubsub.topic:
+      $ref: resource/pubsub-topic.schema.json
+    gcp.role.git:
+      $ref: role/git.schema.json
+    gcp.role.rdp:
+      $ref: role/rdp.schema.json
+    gcp.role.sql:
+      $ref: role/sql.schema.json
+    gcp.role.ssh:
+      $ref: role/ssh.schema.json
+    gcp.run.service:
+      $ref: resource/cloud-run-service.schema.json
+    gcp.script.appEngine:
+      $ref: script/appengine.schema.json
+    gcp.script.cloudBuild:
+      $ref: script/cloudbuild.schema.json
+    gcp.script.cloudRun:
+      $ref: script/cloudrun.schema.json
+    gcp.script.cloudshellBootstrap:
+      $ref: script/cloudshell-bootstrap.schema.json
+    gcp.script.cloudshellReady:
+      $ref: script/cloudshell-ready.schema.json
+    gcp.script.cloudshellStart:
+      $ref: script/cloudshell-start.schema.json
+    gcp.script.compute:
+      $ref: script/compute.schema.json
+    gcp.script.configureDocker:
+      $ref: script/configure-docker.schema.json
+    gcp.script.export:
+      $ref: script/export.schema.json
+    gcp.script.functions:
+      $ref: script/functions.schema.json
+    gcp.script.gceLib:
+      $ref: script/gce-lib.schema.json
+    gcp.script.iam:
+      $ref: script/iam.schema.json
+    gcp.script.initialize:
+      $ref: script/initialize.schema.json
+    gcp.script.install:
+      $ref: script/install.schema.json
+    gcp.script.menu:
+      $ref: script/menu.schema.json
+    gcp.script.pubsub:
+      $ref: script/pubsub.schema.json
+    gcp.script.pull:
+      $ref: script/pull.schema.json
+    gcp.script.push:
+      $ref: script/push.schema.json
+    gcp.script.run:
+      $ref: script/run.schema.json
+    gcp.script.secrets:
+      $ref: script/secrets.schema.json
+    gcp.script.sshVps:
+      $ref: script/ssh-vps.schema.json
+    gcp.script.storage:
+      $ref: script/storage.schema.json
+    gcp.script.tag:
+      $ref: script/tag.schema.json
+    gcp.secretmanager.secret:
+      $ref: resource/secret.schema.json
+    gcp.secretmanager.version:
+      $ref: resource/secret-version.schema.json
+    gcp.serviceusage.api:
+      $ref: resource/enabled-api.schema.json
+    gcp.storage.bucket:
+      $ref: resource/storage-bucket.schema.json
+    gcp.workload:
+      $ref: workload.schema.json
+    gcp.workspace.console:
+      $ref: workspace/console.schema.json
+    gcp.workspace.project:
+      $ref: workspace/project.schema.json
+    gcp.workspace.projectBootstrap:
+      $ref: workspace/project-bootstrap.schema.json
+    gcp.workspace.sshVps:
+      $ref: workspace/ssh-vps.schema.json

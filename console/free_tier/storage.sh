@@ -60,7 +60,7 @@ BUCKET is a name or a gs:// URL.
 Storage class is always STANDARD.
 
 Other `gcloud storage buckets create` flags are passed through
-(--uniform-bucket-level-access, --public-access-prevention, labels, and
+(--uniform-bucket-level-access, --public-access-prevention, --labels, and
 the rest). --default-storage-class is not accepted.
 
 Examples:
