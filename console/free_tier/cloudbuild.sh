@@ -4,44 +4,101 @@ set -euo pipefail
 # shellcheck source=../scripts/img/_common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../scripts/img/_common.sh"
 
-# Always Free Cloud Build: e2-standard-2 (2,500 build-min/month).
-MACHINE_TYPE="e2-standard-2"
-DEFAULT_REGION="us-central1"
-
 usage() {
   cat <<'EOF'
 Usage:
-  cloudbuild.sh [SOURCE] [--config PATH] [--tag IMAGE] [--region REGION]
-                [--substitutions KEY=VAL,...] [--async]
+  cloudbuild.sh [SOURCE] [options]
+  cloudbuild.sh --no-source [options]
 
-Submit a Cloud Build job via the console container (Always Free machine).
+Submit a Cloud Build job via the console container. Options are passed
+through to `gcloud builds submit`. Machine type is not set unless you pass
+--machine-type.
 
-SOURCE defaults to "." (must be under the monorepo root; remapped to /workspace).
+SOURCE defaults to "." and must be under the monorepo root (remapped to
+/workspace). A gs:// URL, an http(s) Git URL, or a projects/... repository
+resource is passed through unchanged. Do not pass SOURCE together with
+--no-source.
+
+--config and --ignore-file local paths are remapped to /workspace.
+Use either --flag=value or --flag value.
 
 Options:
-  --config PATH           cloudbuild.yaml (or other config) path
-  --tag IMAGE             Build Dockerfile in SOURCE and push IMAGE
-                          (Artifact Registry repo + push IAM required)
-  --region REGION         Regional Cloud Build (default: us-central1)
-  --substitutions K=V,... Build substitutions
-  --async                 Return after create; do not stream logs
-  --help, -h              Show this help
+  --config PATH                  Build config file (YAML or JSON)
+  --tag IMAGE, -t IMAGE          Docker build in SOURCE and push IMAGE
+  --pack builder=...,image=...   CNCF buildpacks (image= is required)
+  --machine-type TYPE            e2-medium, e2-standard-2, e2-highcpu-8,
+                                 e2-highcpu-32, n1-highcpu-8, n1-highcpu-32
+  --disk-size GB                 Worker disk size in GB
+  --timeout DURATION             For example 2h15m5s, or seconds if unitless
+  --region REGION                Cloud Build region
+  --substitutions K=V,...        Build substitutions
+  --async                        Return after the build is created
+  --no-cache                     Disable Kaniko layer cache
+  --no-source                    Do not upload source
+  --suppress-logs                Do not stream logs to stdout
+  --service-account ACCOUNT      Build service account
+  --worker-pool POOL             projects/.../locations/.../workerPools/...
+  --worker-release CHANNEL       rapid, regular, stable, or a version
+  --dir DIR                      Dir relative to a repository source
+  --gcs-log-dir GCS_DIR          Cloud Storage directory for logs
+  --gcs-source-staging-dir DIR   Cloud Storage directory for uploaded source
+  --git-source-dir DIR           Dir relative to a Git source
+  --git-source-revision REV      Git branch, tag, SHA, or ref
+  --revision REV                 Revision for a 2nd-gen or Developer Connect repo
+  --ignore-file PATH             Use this ignore file instead of .gcloudignore
+  --default-buckets-behavior B   legacy-bucket or regional-user-owned-bucket
+  --polling-interval SECONDS     Status poll interval (gcloud default: 1)
+  --help, -h                     Show this help
 
-Notes:
-  Source is uploaded to a Cloud Storage staging bucket; the worker downloads
-  it. Artifact Registry is only needed when using --tag.
-  Free tier: 2,500 build-min/month on e2-standard-2 only.
+gcloud-wide flags (--project, --quiet, and the rest) are passed through.
 
 Examples:
   cloudbuild.sh . --config path/to/cloudbuild.yaml
   cloudbuild.sh apps/foo --tag REGION-docker.pkg.dev/PROJECT/REPO/IMAGE:tag
+  cloudbuild.sh . --config path/to/cloudbuild.yaml \
+    --machine-type=e2-standard-2 --disk-size=100
+  cloudbuild.sh --no-source --config path/to/cloudbuild.yaml
 EOF
+}
+
+# Map an absolute host path into the compose mount (/workspace = REPO_ROOT).
+# REPO_ROOT may be "/" (this checkout mounts the filesystem root).
+workspace_path() {
+  local abs="$1"
+  local rel
+
+  if [[ "$abs" == "$REPO_ROOT" ]]; then
+    printf '%s\n' "/workspace"
+    return 0
+  fi
+
+  case "$abs" in
+    "$REPO_ROOT"/*)
+      rel="${abs#"$REPO_ROOT"/}"
+      printf '%s\n' "/workspace/${rel}"
+      return 0
+      ;;
+  esac
+
+  if [[ "$REPO_ROOT" == "/" && "$abs" == /* ]]; then
+    printf '%s\n' "/workspace${abs}"
+    return 0
+  fi
+
+  return 1
 }
 
 # Resolve a host path and map it into the compose mount (/workspace = REPO_ROOT).
 map_to_workspace() {
   local host_path="$1"
-  local abs
+  local abs mapped
+
+  case "$host_path" in
+    /workspace|/workspace/*)
+      printf '%s\n' "$host_path"
+      return 0
+      ;;
+  esac
 
   if [[ -d "$host_path" ]]; then
     abs="$(cd "$host_path" && pwd)"
@@ -52,26 +109,39 @@ map_to_workspace() {
     exit 1
   fi
 
-  case "$abs" in
-    "$REPO_ROOT")
-      printf '%s\n' "/workspace"
-      ;;
-    "$REPO_ROOT"/*)
-      printf '%s\n' "/workspace/${abs#"$REPO_ROOT"/}"
+  if ! mapped="$(workspace_path "$abs")"; then
+    echo "error: path must be under monorepo root ($REPO_ROOT): $host_path" >&2
+    exit 1
+  fi
+  printf '%s\n' "$mapped"
+}
+
+is_remote_source() {
+  case "$1" in
+    gs://*|http://*|https://*|projects/*)
+      return 0
       ;;
     *)
-      echo "error: path must be under monorepo root ($REPO_ROOT): $host_path" >&2
-      exit 1
+      return 1
+      ;;
+  esac
+}
+
+is_switch() {
+  case "$1" in
+    --async|--no-cache|--suppress-logs|--quiet|--log-http|\
+    --user-output-enabled|--no-user-output-enabled|-q)
+      return 0
+      ;;
+    *)
+      return 1
       ;;
   esac
 }
 
 SOURCE=""
-CONFIG=""
-TAG=""
-REGION="$DEFAULT_REGION"
-SUBSTITUTIONS=""
-ASYNC=0
+NO_SOURCE=0
+gcloud_args=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -79,66 +149,42 @@ while [[ $# -gt 0 ]]; do
       usage
       exit 0
       ;;
-    --config)
-      CONFIG="${2:-}"
-      if [[ -z "$CONFIG" ]]; then
-        echo "error: --config requires a PATH" >&2
+    --config|--ignore-file)
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "error: $1 requires a path" >&2
         usage >&2
         exit 1
       fi
+      gcloud_args+=("$1" "$(map_to_workspace "$2")")
       shift 2
       ;;
-    --config=*)
-      CONFIG="${1#*=}"
-      shift
-      ;;
-    --tag)
-      TAG="${2:-}"
-      if [[ -z "$TAG" ]]; then
-        echo "error: --tag requires an IMAGE" >&2
+    --config=*|--ignore-file=*)
+      flag="${1%%=*}"
+      value="${1#*=}"
+      if [[ -z "$value" ]]; then
+        echo "error: $flag requires a path" >&2
         usage >&2
         exit 1
       fi
-      shift 2
-      ;;
-    --tag=*)
-      TAG="${1#*=}"
+      gcloud_args+=("$flag" "$(map_to_workspace "$value")")
       shift
       ;;
-    --region)
-      REGION="${2:-}"
-      if [[ -z "$REGION" ]]; then
-        echo "error: --region requires a REGION" >&2
-        usage >&2
-        exit 1
-      fi
-      shift 2
-      ;;
-    --region=*)
-      REGION="${1#*=}"
-      shift
-      ;;
-    --substitutions)
-      SUBSTITUTIONS="${2:-}"
-      if [[ -z "$SUBSTITUTIONS" ]]; then
-        echo "error: --substitutions requires KEY=VAL,..." >&2
-        usage >&2
-        exit 1
-      fi
-      shift 2
-      ;;
-    --substitutions=*)
-      SUBSTITUTIONS="${1#*=}"
-      shift
-      ;;
-    --async)
-      ASYNC=1
+    --no-source)
+      NO_SOURCE=1
+      gcloud_args+=(--no-source)
       shift
       ;;
     -*)
-      echo "error: unknown option: $1" >&2
-      usage >&2
-      exit 1
+      if [[ "$1" == *=* ]] || is_switch "$1"; then
+        gcloud_args+=("$1")
+        shift
+      elif [[ $# -ge 2 && "$2" != -* ]]; then
+        gcloud_args+=("$1" "$2")
+        shift 2
+      else
+        gcloud_args+=("$1")
+        shift
+      fi
       ;;
     *)
       if [[ -n "$SOURCE" ]]; then
@@ -152,29 +198,23 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$CONFIG" && -z "$TAG" ]]; then
-  echo "error: require --config PATH and/or --tag IMAGE" >&2
+if [[ -n "$SOURCE" && "$NO_SOURCE" -eq 1 ]]; then
+  echo "error: do not pass SOURCE together with --no-source" >&2
   usage >&2
   exit 1
 fi
 
-SOURCE="${SOURCE:-.}"
-
-ws_source="$(map_to_workspace "$SOURCE")"
-args=(builds submit "$ws_source" "--machine-type=$MACHINE_TYPE")
-
-if [[ -n "$CONFIG" ]]; then
-  args+=(--config="$(map_to_workspace "$CONFIG")")
+args=(builds submit)
+if [[ "$NO_SOURCE" -eq 0 ]]; then
+  SOURCE="${SOURCE:-.}"
+  if is_remote_source "$SOURCE"; then
+    args+=("$SOURCE")
+  else
+    args+=("$(map_to_workspace "$SOURCE")")
+  fi
 fi
-if [[ -n "$TAG" ]]; then
-  args+=(--tag="$TAG")
-fi
-args+=(--region="$REGION")
-if [[ -n "$SUBSTITUTIONS" ]]; then
-  args+=(--substitutions="$SUBSTITUTIONS")
-fi
-if [[ "$ASYNC" -eq 1 ]]; then
-  args+=(--async)
+if [[ ${#gcloud_args[@]} -gt 0 ]]; then
+  args+=("${gcloud_args[@]}")
 fi
 
 run_gcp gcloud "${args[@]}"

@@ -15,7 +15,7 @@ kit. Surfaces:
 - Owner service-account bootstrap in [`gce/iam.sh`](gce/iam.sh) for remote
   manage
 
-[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=tutorial.md&cloudshell_print=cloudshell-print.txt)
+[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=gce/tutorial.md&cloudshell_print=cloudshell-print.txt)
 
 The button clones this repo, opens `gce/`, prints a short banner, and launches
 [`gce/tutorial.md`](gce/tutorial.md). Opening the `gce` workspace runs

@@ -2,7 +2,7 @@
 
 Bash libraries for Cloud Shell / operator deploy scripts.
 
-[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=tutorial.md&cloudshell_print=cloudshell-print.txt)
+[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https://github.com/44devcom/9ai-ext-google&cloudshell_git_branch=master&cloudshell_workspace=gce&cloudshell_tutorial=gce/tutorial.md&cloudshell_print=cloudshell-print.txt)
 
 That link opens workspace `gce`, prints [`cloudshell-print.txt`](cloudshell-print.txt),
 and launches [`tutorial.md`](tutorial.md). Opening `gce` runs
